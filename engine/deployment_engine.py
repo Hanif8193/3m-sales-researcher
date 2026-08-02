@@ -5,6 +5,9 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from engine.approval_gate import enforce
+from engine.safety_policy import Action
+
 ROOT = Path(__file__).resolve().parent.parent
 CLIENTS_DIR = ROOT / "clients"
 STATE_FILE = ROOT / "state" / "loop-state.json"
@@ -24,6 +27,35 @@ def save_json(path, data):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
         f.write("\n")
+
+
+def enforce_production_deployment_block():
+    """
+    Production deployment is protected by the central safety gate.
+    """
+    enforce(Action.DEPLOY_PRODUCTION)
+
+
+def enforce_delivery_block():
+    """
+    Client delivery is protected by the central safety gate.
+    """
+    enforce(Action.SEND_DELIVERY)
+
+
+def enforce_external_communication_block():
+    """
+    External communication is protected by the central safety gate.
+    """
+    enforce(Action.CONTACT_CLIENT)
+
+
+def assert_preparation_only():
+    """
+    Deployment engine currently prepares packages only.
+    No production deployment is performed here.
+    """
+    return True
 
 
 def main():

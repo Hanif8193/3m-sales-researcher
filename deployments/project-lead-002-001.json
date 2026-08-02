@@ -2,9 +2,9 @@
   "deployment_id": "deployment-project-lead-002-001",
   "project_id": "project-lead-002-001",
   "project_name": "AI Customer Support Dashboard",
-  "status": "APPROVED_FOR_DEPLOYMENT",
+  "status": "READY_FOR_HANIF_APPROVAL",
   "environment": "test",
-  "prepared_at": "2026-08-02T12:23:19.474258+00:00",
+  "prepared_at": "2026-08-02T15:38:25.894437+00:00",
   "repository": "",
   "deployment_url": "",
   "checks": {
@@ -30,7 +30,5 @@
     "money_spent": false,
     "account_created": false
   },
-  "notes": "TEST APPROVAL ONLY. Production deployment and client delivery remain blocked.",
-  "approved_at": "2026-08-02T12:25:45.586856+00:00",
-  "approved_by": "Hanif"
+  "notes": "INTERNAL TEST ONLY. Deployment has NOT been performed. Hanif approval is required."
 }
