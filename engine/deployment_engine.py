@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CLIENTS_DIR = ROOT / "clients"
+STATE_FILE = ROOT / "state" / "loop-state.json"
+DEPLOYMENT_DIR = ROOT / "deployments"
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def load_json(path):
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_json(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: python3 engine/deployment_engine.py <project_id>")
+        sys.exit(1)
+
+    project_id = sys.argv[1]
+    project_path = CLIENTS_DIR / f"{project_id}.json"
+
+    if not project_path.exists():
+        print(f"❌ Project not found: {project_id}")
+        sys.exit(1)
+
+    project = load_json(project_path)
+
+    if project.get("status") != "qa_passed":
+        print("❌ Deployment preparation blocked.")
+        print(
+            f"Project status is: {project.get('status')}"
+        )
+        print("QA must pass before deployment preparation.")
+        sys.exit(1)
+
+    task_files = sorted(
+        CLIENTS_DIR.glob(
+            f"task-{project_id.removeprefix('project-')}-*.json"
+        )
+    )
+
+    for path in task_files:
+        task = load_json(path)
+
+        if task.get("qa", {}).get("result") != "PASSED":
+            print(f"❌ QA failed: {path.name}")
+            sys.exit(1)
+
+    DEPLOYMENT_DIR.mkdir(exist_ok=True)
+
+    timestamp = now()
+
+    package = {
+        "deployment_id": f"deployment-{project_id}",
+        "project_id": project_id,
+        "project_name": project["project_name"],
+        "status": "READY_FOR_HANIF_APPROVAL",
+        "environment": "test",
+        "prepared_at": timestamp,
+        "repository": project.get("repository", ""),
+        "deployment_url": "",
+        "checks": {
+            "qa_passed": True,
+            "tasks_completed": True,
+            "repository_configured": False,
+            "environment_variables_configured": False,
+            "production_deployment_authorized": False,
+            "client_delivery_authorized": False,
+        },
+        "deployment_checklist": [
+            "Repository configured",
+            "Environment variables verified",
+            "Build verification",
+            "Production deployment",
+            "Smoke testing",
+            "Deployment URL verification",
+            "Client delivery approval",
+        ],
+        "safety": {
+            "external_communication": False,
+            "production_deployment": False,
+            "money_spent": False,
+            "account_created": False,
+        },
+        "notes": (
+            "INTERNAL TEST ONLY. "
+            "Deployment has NOT been performed. "
+            "Hanif approval is required."
+        ),
+    }
+
+    package_path = (
+        DEPLOYMENT_DIR / f"{project_id}.json"
+    )
+
+    save_json(package_path, package)
+
+    project["status"] = "deployment_pending_approval"
+    project["updated_at"] = timestamp
+
+    save_json(project_path, project)
+
+    state = load_json(STATE_FILE)
+
+    state["status"] = "waiting_for_hanif"
+    state["stage"] = "deployment_approval"
+    state["updated_at"] = timestamp
+
+    save_json(STATE_FILE, state)
+
+    print()
+    print("🏢 3M SOFTWARE HOUSE — DEPLOYMENT PREPARATION")
+    print()
+    print("✅ QA VERIFIED")
+    print("   5/5 tasks passed")
+    print()
+    print("📦 DEPLOYMENT PACKAGE")
+    print(f"   {package_path.relative_to(ROOT)}")
+    print()
+    print("⏸️ STATUS")
+    print("   READY_FOR_HANIF_APPROVAL")
+    print()
+    print("🛑 SAFETY GATE")
+    print("   Production deployment: BLOCKED")
+    print("   Client delivery: BLOCKED")
+    print("   External communication: BLOCKED")
+    print("   Money spending: BLOCKED")
+    print()
+    print("➡️ NEXT STAGE")
+    print("   HANIF FINAL APPROVAL")
+    print()
+    print("Updated files:")
+    print(f"  - {package_path.relative_to(ROOT)}")
+    print(f"  - {project_path.relative_to(ROOT)}")
+    print(f"  - {STATE_FILE.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

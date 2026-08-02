@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEPLOYMENTS = ROOT / "deployments"
+STATE_FILE = ROOT / "state" / "loop-state.json"
+
+
+def load(path):
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def approve_deployment(deployment_id):
+    deployment_path = DEPLOYMENTS / f"{deployment_id}.json"
+
+    if not deployment_path.exists():
+        raise FileNotFoundError(
+            f"Deployment not found: {deployment_path}"
+        )
+
+    deployment = load(deployment_path)
+
+    if deployment["status"] != "READY_FOR_HANIF_APPROVAL":
+        raise ValueError(
+            f"Deployment is not awaiting approval. "
+            f"Current status: {deployment['status']}"
+        )
+
+    if not deployment["checks"]["qa_passed"]:
+        raise ValueError("QA has not passed.")
+
+    if not deployment["checks"]["tasks_completed"]:
+        raise ValueError("All tasks are not completed.")
+
+    deployment["status"] = "APPROVED_FOR_DEPLOYMENT"
+    deployment["approved_at"] = now()
+    deployment["approved_by"] = "Hanif"
+
+    deployment["checks"]["production_deployment_authorized"] = False
+    deployment["checks"]["client_delivery_authorized"] = False
+
+    deployment["safety"]["production_deployment"] = False
+    deployment["safety"]["external_communication"] = False
+
+    deployment["notes"] = (
+        "TEST APPROVAL ONLY. "
+        "Production deployment and client delivery remain blocked."
+    )
+
+    save(deployment_path, deployment)
+
+    state = load(STATE_FILE)
+    state["status"] = "deployment_approved"
+    state["stage"] = "delivery_preparation"
+    state["updated_at"] = now()
+    save(STATE_FILE, state)
+
+    print()
+    print("🏢 3M SOFTWARE HOUSE — DEPLOYMENT APPROVAL ENGINE")
+    print()
+    print("Deployment ID:")
+    print(f"   {deployment_id}")
+    print()
+    print("Previous:")
+    print("   READY_FOR_HANIF_APPROVAL")
+    print()
+    print("Decision:")
+    print("   APPROVED (SIMULATION ONLY)")
+    print()
+    print("✅ INTERNAL DEPLOYMENT APPROVAL RECORDED")
+    print()
+    print("🛑 SAFETY")
+    print("Production deployment NOT performed.")
+    print("Client delivery NOT authorized.")
+    print("No external communication.")
+    print("No money spent.")
+    print()
+    print("➡️ NEXT STAGE")
+    print("DELIVERY / FINANCE WORKFLOW")
+    print()
+    print(f"Updated: {deployment_path.relative_to(ROOT)}")
+    print(f"Updated: {STATE_FILE.relative_to(ROOT)}")
+    print()
+
+
+def main():
+    if len(sys.argv) != 2:
+        print(
+            "Usage: python3 engine/deployment_approval_engine.py "
+            "<deployment-id>"
+        )
+        sys.exit(1)
+
+    try:
+        approve_deployment(sys.argv[1])
+    except Exception as e:
+        print(f"❌ ERROR: {e}")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
