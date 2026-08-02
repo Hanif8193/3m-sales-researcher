@@ -96,9 +96,10 @@ def main():
     DEPLOYMENT_DIR.mkdir(exist_ok=True)
 
     timestamp = now()
+    deployment_id = f"deployment-{project_id}"
 
     package = {
-        "deployment_id": f"deployment-{project_id}",
+        "deployment_id": deployment_id,
         "project_id": project_id,
         "project_name": project["project_name"],
         "status": "READY_FOR_HANIF_APPROVAL",
@@ -137,7 +138,7 @@ def main():
     }
 
     package_path = (
-        DEPLOYMENT_DIR / f"{project_id}.json"
+        DEPLOYMENT_DIR / f"{deployment_id}.json"
     )
 
     save_json(package_path, package)

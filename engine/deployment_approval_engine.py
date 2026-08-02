@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEPLOYMENTS = ROOT / "deployments"
+CLIENTS = ROOT / "clients"
 STATE_FILE = ROOT / "state" / "loop-state.json"
 
 
@@ -34,6 +35,18 @@ def approve_deployment(deployment_id):
         )
 
     deployment = load(deployment_path)
+
+    project_id = deployment.get("project_id")
+    if not project_id:
+        raise ValueError("Deployment is missing project_id.")
+
+    project_path = CLIENTS / f"{project_id}.json"
+    if not project_path.exists():
+        raise FileNotFoundError(
+            f"Project record not found: {project_path}"
+        )
+
+    project = load(project_path)
 
     if deployment["status"] != "READY_FOR_HANIF_APPROVAL":
         raise ValueError(
@@ -63,6 +76,16 @@ def approve_deployment(deployment_id):
     )
 
     save(deployment_path, deployment)
+
+    project["status"] = "deployment_approved"
+    project["updated_at"] = now()
+    project["repository"] = deployment.get("repository", project.get("repository", ""))
+    project["deployment_url"] = deployment.get("deployment_url", project.get("deployment_url", ""))
+    project["notes"] = (
+        "SIMULATION ONLY. Deployment approval recorded internally. "
+        "Production deployment and client delivery remain blocked."
+    )
+    save(project_path, project)
 
     state = load(STATE_FILE)
     state["status"] = "deployment_approved"
@@ -94,6 +117,7 @@ def approve_deployment(deployment_id):
     print("DELIVERY / FINANCE WORKFLOW")
     print()
     print(f"Updated: {deployment_path.relative_to(ROOT)}")
+    print(f"Updated: {project_path.relative_to(ROOT)}")
     print(f"Updated: {STATE_FILE.relative_to(ROOT)}")
     print()
 

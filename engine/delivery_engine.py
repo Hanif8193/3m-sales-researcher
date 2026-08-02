@@ -61,7 +61,7 @@ def assert_simulation_only():
 
 
 def deliver(project_id):
-    deployment_path = DEPLOYMENTS / f"{project_id}.json"
+    deployment_path = DEPLOYMENTS / f"deployment-{project_id}.json"
 
     if not deployment_path.exists():
         raise FileNotFoundError(
