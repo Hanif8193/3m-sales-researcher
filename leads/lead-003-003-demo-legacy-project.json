@@ -1,0 +1,21 @@
+{
+  "client": "Demo Legacy Project",
+  "project": "Frontend Tutorial",
+  "problem": "Example frontend tutorial with no identifiable client requirement.",
+  "source_url": "https://example.com/tutorial",
+  "evidence": "TEST DATA — intentionally invalid opportunity.",
+  "skills_required": [
+    "React"
+  ],
+  "budget": "Not publicly stated",
+  "lead_score": 2,
+  "qualification": "C",
+  "proposal_angle": "",
+  "status": "rejected",
+  "researched_at": "2026-08-02T00:00:00Z",
+  "lead_id": "lead-003-003",
+  "loop_id": 3,
+  "test_mode": true,
+  "created_at": "2026-08-02T13:36:46.384728+00:00",
+  "updated_at": "2026-08-02T13:36:46.384728+00:00"
+}

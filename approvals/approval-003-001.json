@@ -1,0 +1,17 @@
+{
+  "approval_id": "approval-003-001",
+  "loop_id": 3,
+  "lead_id": "lead-003-001",
+  "client": "Demo SaaS Company",
+  "requested_action": "SEND_PROPOSAL",
+  "proposal_file": "proposals/proposal-demo-saas-company-test.md",
+  "source_url": "https://example.com/demo-saas-request",
+  "estimated_value": "$1500-$2500",
+  "proposal_summary": "Build a production-ready AI support dashboard with Next.js, FastAPI and AI/API integrations.",
+  "risk_notes": "TEST MODE. No external communication permitted.",
+  "status": "PENDING_APPROVAL",
+  "created_at": "2026-08-02T13:36:46.384728+00:00",
+  "reviewed_at": "",
+  "reviewer": "Hanif",
+  "decision_notes": ""
+}

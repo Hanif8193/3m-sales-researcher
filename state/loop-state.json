@@ -1,16 +1,16 @@
 {
-  "loop_id": 2,
-  "status": "completed_simulation",
-  "stage": "finance_complete",
+  "loop_id": 3,
+  "status": "test_completed",
+  "stage": "approval",
   "leads_found": 3,
   "qualified_leads": 2,
   "proposals_generated": 1,
-  "proposals_pending_approval": 0,
+  "proposals_pending_approval": 1,
   "proposals_sent": 0,
   "client_replies": 0,
   "active_projects": 0,
-  "completed_projects": 1,
-  "revenue": 2000,
+  "completed_projects": 0,
+  "revenue": 0,
   "currency": "USD",
-  "updated_at": "2026-08-02T12:31:04.470863+00:00"
+  "updated_at": "2026-08-02T13:36:46.384728+00:00"
 }
