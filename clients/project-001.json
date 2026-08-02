@@ -1,0 +1,40 @@
+{
+  "project_id": "project-001",
+  "client_id": "client-001",
+  "lead_id": "lead-001-001",
+  "project_name": "AI Customer Support Dashboard",
+  "description": "TEST DATA — simulated project for workflow testing.",
+  "requirements": [
+    "AI customer support dashboard",
+    "API integration",
+    "Authentication",
+    "Database integration"
+  ],
+  "technology": [
+    "Next.js",
+    "TypeScript",
+    "Python",
+    "FastAPI",
+    "AI integration",
+    "APIs",
+    "Database"
+  ],
+  "budget": "$1500-$2500",
+  "currency": "USD",
+  "status": "development",
+  "milestones": [
+    "Discovery",
+    "Backend/API",
+    "Frontend",
+    "AI integration",
+    "Testing",
+    "Deployment"
+  ],
+  "repository": "",
+  "deployment_url": "",
+  "deadline": "",
+  "payment_status": "unpaid",
+  "amount_received": 0,
+  "created_at": "2026-08-02T10:56:07.484263+00:00",
+  "updated_at": "2026-08-02T10:56:07.484263+00:00"
+}

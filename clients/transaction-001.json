@@ -1,0 +1,17 @@
+{
+  "transaction_id": "transaction-001",
+  "project_id": "project-001",
+  "client_id": "client-001",
+  "type": "payment",
+  "status": "pending",
+  "amount": 2000,
+  "currency": "USD",
+  "description": "TEST ONLY — simulated project payment.",
+  "invoice_id": "invoice-001",
+  "payment_method": "test",
+  "transaction_reference": "TEST-ONLY",
+  "due_date": "",
+  "paid_at": "",
+  "created_at": "2026-08-02T10:56:07.484263+00:00",
+  "notes": "No real money received."
+}

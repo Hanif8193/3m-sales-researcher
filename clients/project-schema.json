@@ -1,0 +1,20 @@
+{
+  "project_id": "",
+  "client_id": "",
+  "lead_id": "",
+  "project_name": "",
+  "description": "",
+  "requirements": [],
+  "technology": [],
+  "budget": "",
+  "currency": "USD",
+  "status": "discovery",
+  "milestones": [],
+  "repository": "",
+  "deployment_url": "",
+  "deadline": "",
+  "payment_status": "unpaid",
+  "amount_received": 0,
+  "created_at": "",
+  "updated_at": ""
+}

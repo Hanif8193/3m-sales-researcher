@@ -1,0 +1,20 @@
+{
+  "task_id": "task-003",
+  "project_id": "project-001",
+  "title": "Frontend dashboard",
+  "description": "Build the Next.js/TypeScript dashboard.",
+  "type": "development",
+  "assigned_agent": "development-agent",
+  "priority": "high",
+  "status": "todo",
+  "dependencies": [],
+  "repository": "",
+  "branch": "",
+  "files_changed": [],
+  "tests_required": [],
+  "acceptance_criteria": [],
+  "created_at": "2026-08-02T10:56:07.484263+00:00",
+  "started_at": "",
+  "completed_at": "",
+  "notes": "TEST ONLY — no real development performed."
+}

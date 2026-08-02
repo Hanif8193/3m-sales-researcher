@@ -1,0 +1,59 @@
+[
+  {
+    "client": "Demo SaaS Company",
+    "project": "AI Customer Support Dashboard",
+    "problem": "Needs a web dashboard with AI-powered customer support and API integration.",
+    "source_url": "https://example.com/demo-saas-request",
+    "evidence": "TEST DATA — simulated active client request for development workflow testing.",
+    "skills_required": [
+      "Next.js",
+      "TypeScript",
+      "Python",
+      "FastAPI",
+      "AI integration",
+      "APIs",
+      "database"
+    ],
+    "budget": "$1500-$2500",
+    "lead_score": 10,
+    "qualification": "A",
+    "proposal_angle": "Build a production-ready AI support dashboard with Next.js, FastAPI and AI/API integrations.",
+    "status": "proposal_ready",
+    "researched_at": "2026-08-02T00:00:00Z"
+  },
+  {
+    "client": "Demo Automation Startup",
+    "project": "Business Workflow Automation",
+    "problem": "Needs automation connecting several business APIs and internal workflows.",
+    "source_url": "https://example.com/demo-automation-request",
+    "evidence": "TEST DATA — simulated current automation requirement.",
+    "skills_required": [
+      "Python",
+      "APIs",
+      "automation",
+      "databases"
+    ],
+    "budget": "Not publicly stated",
+    "lead_score": 7,
+    "qualification": "B",
+    "proposal_angle": "Automate repetitive workflows through API integrations and backend services.",
+    "status": "new",
+    "researched_at": "2026-08-02T00:00:00Z"
+  },
+  {
+    "client": "Demo Legacy Project",
+    "project": "Frontend Tutorial",
+    "problem": "Example frontend tutorial with no identifiable client requirement.",
+    "source_url": "https://example.com/tutorial",
+    "evidence": "TEST DATA — intentionally invalid opportunity.",
+    "skills_required": [
+      "React"
+    ],
+    "budget": "Not publicly stated",
+    "lead_score": 2,
+    "qualification": "C",
+    "proposal_angle": "",
+    "status": "rejected",
+    "researched_at": "2026-08-02T00:00:00Z"
+  }
+]

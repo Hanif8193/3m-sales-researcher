@@ -1,0 +1,20 @@
+{
+  "task_id": "",
+  "project_id": "",
+  "title": "",
+  "description": "",
+  "type": "development",
+  "assigned_agent": "",
+  "priority": "medium",
+  "status": "todo",
+  "dependencies": [],
+  "repository": "",
+  "branch": "",
+  "files_changed": [],
+  "tests_required": [],
+  "acceptance_criteria": [],
+  "created_at": "",
+  "started_at": "",
+  "completed_at": "",
+  "notes": ""
+}

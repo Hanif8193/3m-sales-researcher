@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "last_updated": "2026-08-02T10:43:54.828486+00:00",
+  "total_leads": 3,
+  "a_grade": 1,
+  "b_grade": 1,
+  "c_grade": 1,
+  "new": 1,
+  "proposal_ready": 1,
+  "pending_approval": 1,
+  "approved": 0,
+  "sent": 0,
+  "replied": 0,
+  "negotiation": 0,
+  "won": 0,
+  "lost": 0,
+  "leads": [
+    {
+      "lead_id": "lead-001-001",
+      "client": "Demo SaaS Company",
+      "project": "AI Customer Support Dashboard",
+      "qualification": "A",
+      "lead_score": 10,
+      "status": "proposal_ready"
+    },
+    {
+      "lead_id": "lead-001-002",
+      "client": "Demo Automation Startup",
+      "project": "Business Workflow Automation",
+      "qualification": "B",
+      "lead_score": 7,
+      "status": "new"
+    },
+    {
+      "lead_id": "lead-001-003",
+      "client": "Demo Legacy Project",
+      "project": "Frontend Tutorial",
+      "qualification": "C",
+      "lead_score": 2,
+      "status": "rejected"
+    }
+  ]
+}

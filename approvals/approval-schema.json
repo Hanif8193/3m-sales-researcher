@@ -1,0 +1,17 @@
+{
+  "approval_id": "",
+  "loop_id": 1,
+  "lead_id": "",
+  "client": "",
+  "requested_action": "SEND_PROPOSAL",
+  "proposal_file": "",
+  "source_url": "",
+  "estimated_value": "",
+  "proposal_summary": "",
+  "risk_notes": "",
+  "status": "PENDING_APPROVAL",
+  "created_at": "",
+  "reviewed_at": "",
+  "reviewer": "Hanif",
+  "decision_notes": ""
+}
