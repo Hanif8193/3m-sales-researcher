@@ -18,7 +18,7 @@
   ],
   "budget": "$1500-$2500",
   "currency": "USD",
-  "status": "COMPLETED_SIMULATION",
+  "status": "DELIVERY_READY",
   "milestones": [
     {
       "id": "milestone-001",
@@ -47,7 +47,7 @@
   "payment_status": "paid_simulation",
   "amount_received": 2000,
   "created_at": "2026-08-02T12:18:15.024027+00:00",
-  "updated_at": "2026-08-02T12:27:36.102425+00:00",
+  "updated_at": "2026-08-02T15:13:06.840799+00:00",
   "delivery_id": "delivery-project-lead-002-001",
   "invoice_id": "invoice-project-lead-002-001",
   "payment_method": "simulation",

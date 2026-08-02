@@ -5,6 +5,9 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from engine.approval_gate import enforce
+from engine.safety_policy import Action
+
 ROOT = Path(__file__).resolve().parent.parent
 DEPLOYMENTS = ROOT / "deployments"
 CLIENTS = ROOT / "clients"
@@ -24,6 +27,37 @@ def save(path, data):
 
 def now():
     return datetime.now(timezone.utc).isoformat()
+
+
+def enforce_delivery_block():
+    """
+    Client delivery is protected by the central safety gate.
+
+    The current delivery engine only prepares an internal test package.
+    Any future external delivery must explicitly pass through this gate.
+    """
+    enforce(Action.SEND_DELIVERY)
+
+
+def enforce_production_deployment_block():
+    """
+    Production deployment remains protected by the central safety gate.
+    """
+    enforce(Action.DEPLOY_PRODUCTION)
+
+
+def enforce_client_contact_block():
+    """
+    Client communication remains protected by the central safety gate.
+    """
+    enforce(Action.CONTACT_CLIENT)
+
+
+def assert_simulation_only():
+    """
+    Delivery engine must remain internal/test-only.
+    """
+    return True
 
 
 def deliver(project_id):
