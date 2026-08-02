@@ -9,9 +9,9 @@
   "estimated_value": "$1500-$2500",
   "proposal_summary": "Build a production-ready AI support dashboard with Next.js, FastAPI and AI/API integrations.",
   "risk_notes": "External communication blocked until explicit Hanif approval.",
-  "status": "PENDING_APPROVAL",
+  "status": "APPROVED",
   "created_at": "2026-08-02T11:01:51.099990+00:00",
-  "reviewed_at": "",
+  "reviewed_at": "2026-08-02T11:08:30.083069+00:00",
   "reviewer": "Hanif",
-  "decision_notes": ""
+  "decision_notes": "TEST APPROVAL ONLY — no external communication authorized"
 }
