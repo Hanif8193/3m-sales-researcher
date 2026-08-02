@@ -1,0 +1,20 @@
+{
+  "task_id": "task-lead-001-001-001",
+  "project_id": "project-lead-001-001",
+  "title": "Requirements and architecture",
+  "description": "Define technical architecture and implementation requirements.",
+  "type": "development",
+  "assigned_agent": "",
+  "priority": "high",
+  "status": "todo",
+  "dependencies": [],
+  "repository": "",
+  "branch": "",
+  "files_changed": [],
+  "tests_required": [],
+  "acceptance_criteria": [],
+  "created_at": "2026-08-02T11:13:04.995883+00:00",
+  "started_at": "",
+  "completed_at": "",
+  "notes": "INTERNAL TEST WORKFLOW ONLY. No real client authorization."
+}

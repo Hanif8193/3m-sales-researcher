@@ -1,2 +1,6 @@
 USER.md
 openclaw-workspace-state.json
+
+# Python
+__pycache__/
+*.py[cod]
