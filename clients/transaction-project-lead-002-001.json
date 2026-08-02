@@ -1,0 +1,14 @@
+{
+  "transaction_id": "transaction-project-lead-002-001",
+  "project_id": "project-lead-002-001",
+  "client_id": "client-lead-002-001",
+  "invoice_id": "invoice-project-lead-002-001",
+  "type": "payment",
+  "status": "SIMULATED_RECEIVED",
+  "amount": 2000,
+  "currency": "USD",
+  "payment_method": "simulation",
+  "transaction_reference": "TEST-PAYMENT-project-lead-002-001",
+  "received_at": "2026-08-02T12:31:04.470863+00:00",
+  "notes": "SIMULATION ONLY. No real payment was processed. No bank, wallet, or payment provider was contacted."
+}

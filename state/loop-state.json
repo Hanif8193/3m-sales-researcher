@@ -1,5 +1,5 @@
 {
-  "loop_id": 1,
+  "loop_id": 2,
   "status": "completed_simulation",
   "stage": "finance_complete",
   "leads_found": 3,
@@ -12,5 +12,5 @@
   "completed_projects": 1,
   "revenue": 2000,
   "currency": "USD",
-  "updated_at": "2026-08-02T11:43:17.418863+00:00"
+  "updated_at": "2026-08-02T12:31:04.470863+00:00"
 }
