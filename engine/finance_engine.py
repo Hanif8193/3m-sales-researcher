@@ -3,6 +3,9 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from engine.approval_gate import enforce
+from engine.safety_policy import Action
+
 ROOT = Path(__file__).resolve().parents[1]
 CLIENTS_DIR = ROOT / "clients"
 STATE_FILE = ROOT / "state" / "loop-state.json"
@@ -23,7 +26,36 @@ def save_json(path, data):
         f.write("\n")
 
 
+def enforce_real_payment_block():
+    """
+    Real payment execution is always protected by the central safety gate.
+
+    The current finance engine only supports simulation. Any future
+    implementation of real payment processing must explicitly pass
+    through this gate.
+    """
+    enforce(Action.REAL_PAYMENT)
+
+
+SIMULATION_ONLY = True
+
+
+def assert_simulation_only():
+    """
+    Finance engine is currently simulation-only.
+
+    This prevents future changes from silently turning the
+    internal payment workflow into real payment processing.
+    """
+    if not SIMULATION_ONLY:
+        raise RuntimeError(
+            "🛑 SAFETY VIOLATION: Finance engine must remain simulation-only."
+        )
+
+
 def process_payment(project_id):
+    assert_simulation_only()
+
     invoice_path = CLIENTS_DIR / f"invoice-{project_id}.json"
     project_path = CLIENTS_DIR / f"{project_id}.json"
     transaction_path = CLIENTS_DIR / f"transaction-{project_id}.json"
