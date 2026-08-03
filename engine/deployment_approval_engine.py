@@ -3,6 +3,8 @@
 import json
 import sys
 from datetime import datetime, timezone
+
+from engine.state_transition import transition_state
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -89,7 +91,7 @@ def approve_deployment(deployment_id):
 
     state = load(STATE_FILE)
     state["status"] = "deployment_approved"
-    state["stage"] = "delivery_preparation"
+    transition_state(state, "delivery_preparation")
     state["updated_at"] = now()
     save(STATE_FILE, state)
 

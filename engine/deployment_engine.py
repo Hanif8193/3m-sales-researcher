@@ -3,6 +3,8 @@
 import json
 import sys
 from datetime import datetime, timezone
+
+from engine.state_transition import transition_state
 from pathlib import Path
 
 from engine.approval_gate import enforce
@@ -151,7 +153,7 @@ def main():
     state = load_json(STATE_FILE)
 
     state["status"] = "waiting_for_hanif"
-    state["stage"] = "deployment_approval"
+    transition_state(state, "deployment_approval")
     state["updated_at"] = timestamp
 
     save_json(STATE_FILE, state)

@@ -5,6 +5,8 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+from engine.state_transition import transition_state
+
 ROOT = Path(__file__).resolve().parent.parent
 
 MOCK_LEADS = ROOT / "engine" / "test-data" / "mock-leads.json"
@@ -43,7 +45,7 @@ def main():
     mock_leads = load_json(MOCK_LEADS)
     state = load_json(STATE_FILE)
 
-    loop_id = state["loop_id"]
+    loop_id = int(state.get("loop_id", 0))
 
     created_leads = []
     proposal_count = 0
@@ -69,7 +71,7 @@ def main():
 
             proposal_file = (
                 PROPOSALS_DIR
-                / f"proposal-{client_slug}-test.md"
+                / f"proposal-{client_slug}-{lead_id}.md"
             )
 
             proposal_text = f"""# Proposal Draft — {lead["client"]}
@@ -207,8 +209,15 @@ HANIF APPROVAL REQUIRED
 
     save_json(LEADS_INDEX, index)
 
+    state["loop_id"] = loop_id
+
+    # Simulated lifecycle progression for the test workflow.
+    # Every stage transition must pass through the centralized guard.
+    transition_state(state, "qualification")
+    transition_state(state, "proposal")
+    transition_state(state, "approval")
+
     state["status"] = "test_completed"
-    state["stage"] = "approval"
     state["leads_found"] = len(created_leads)
 
     state["qualified_leads"] = sum(
@@ -328,12 +337,15 @@ proposal draft → approval request completed successfully.
             f"  - leads/{lead['lead_id']}-{client_slug}.json"
         )
 
-    print(
-        f"  - proposals/proposal-demo-saas-company-test.md"
-    )
-    print(
-        f"  - approvals/approval-001-001.json"
-    )
+    for lead in created_leads:
+        if lead["qualification"] == "A":
+            client_slug = slugify(lead["client"])
+            print(
+                f"  - proposals/proposal-{client_slug}-{lead['lead_id']}.md"
+            )
+            print(
+                f"  - approvals/approval-{lead['loop_id']:03d}-{lead['lead_id'].split('-')[-1]}.json"
+            )
     print(f"  - state/loop-state.json")
     print(f"  - reports/loop-{loop_id:03d}.md")
 

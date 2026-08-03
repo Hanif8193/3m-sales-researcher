@@ -1,6 +1,8 @@
 import json
 import sys
 from datetime import datetime, timezone
+
+from engine.state_transition import transition_state
 from pathlib import Path
 
 from engine.approval_gate import enforce
@@ -132,7 +134,7 @@ def process_payment(project_id):
         state.get("completed_projects", 0) + 1
     )
     state["status"] = "completed_simulation"
-    state["stage"] = "finance_complete"
+    transition_state(state, "finance_complete")
     state["updated_at"] = timestamp
 
     save_json(invoice_path, invoice)

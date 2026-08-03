@@ -1,0 +1,15 @@
+{
+  "invoice_id": "invoice-project-lead-006-001",
+  "project_id": "project-lead-006-001",
+  "client_id": "client-lead-006-001",
+  "status": "PAID_SIMULATION",
+  "amount": 2000,
+  "currency": "USD",
+  "description": "TEST ONLY \u2014 simulated project invoice.",
+  "issued_at": "2026-08-03T13:55:34.852129+00:00",
+  "due_date": "",
+  "paid_at": "2026-08-03T13:58:04.946412+00:00",
+  "payment_method": "simulation",
+  "transaction_reference": "TEST-PAYMENT-project-lead-006-001",
+  "notes": "SIMULATION ONLY. Payment marked received internally. No real payment was processed."
+}

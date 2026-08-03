@@ -1,0 +1,43 @@
+{
+  "task_id": "task-lead-006-001-003",
+  "project_id": "project-lead-006-001",
+  "title": "Frontend implementation",
+  "description": "Implement the required web dashboard and user-facing functionality.",
+  "type": "development",
+  "assigned_agent": "ai-developer-agent",
+  "priority": "high",
+  "status": "completed",
+  "dependencies": [],
+  "repository": "",
+  "branch": "",
+  "files_changed": [
+    "simulated/task-lead-006-001-003.txt"
+  ],
+  "tests_required": [
+    "unit validation",
+    "integration validation",
+    "acceptance criteria check"
+  ],
+  "acceptance_criteria": [
+    "Task requirements represented",
+    "Implementation validation completed",
+    "No external communication performed"
+  ],
+  "created_at": "2026-08-03T13:47:26.461824+00:00",
+  "started_at": "2026-08-03T13:48:32.539593+00:00",
+  "completed_at": "2026-08-03T13:48:32.539614+00:00",
+  "notes": "INTERNAL TEST EXECUTION ONLY. No real client work performed. No external communication. Simulated tests passed.",
+  "qa": {
+    "reviewed_at": "2026-08-03T13:49:14.788979+00:00",
+    "checks": {
+      "status_completed": true,
+      "agent_assigned": true,
+      "files_recorded": true,
+      "tests_defined": true,
+      "acceptance_defined": true
+    },
+    "result": "PASSED",
+    "reviewer": "qa-review-agent",
+    "notes": "INTERNAL TEST ONLY — simulated QA/code review."
+  }
+}

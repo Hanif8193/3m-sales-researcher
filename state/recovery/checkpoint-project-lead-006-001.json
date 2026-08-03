@@ -1,0 +1,14 @@
+{
+  "recovery_id": "recovery-project-lead-006-001",
+  "project_id": "project-lead-006-001",
+  "status": "INTERRUPTED",
+  "interrupted_at": "2026-08-03T14:57:52.991420+00:00",
+  "last_safe_stage": "finance_complete",
+  "last_safe_status": "completed_simulation",
+  "resume_allowed": true,
+  "resume_mode": "CONTINUE_FROM_CHECKPOINT",
+  "external_communication": false,
+  "production_deployment": false,
+  "real_payment": false,
+  "money_spent": false
+}

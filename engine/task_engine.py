@@ -3,6 +3,8 @@
 import json
 import sys
 from datetime import datetime, timezone
+
+from engine.state_transition import transition_state
 from pathlib import Path
 
 
@@ -151,7 +153,7 @@ def main():
     state = load_json(STATE_FILE)
 
     state["status"] = "testing"
-    state["stage"] = "qa"
+    transition_state(state, "qa")
 
     state["updated_at"] = now()
 

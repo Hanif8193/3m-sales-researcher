@@ -1,0 +1,60 @@
+{
+  "log_id": "safety-events-project-lead-006-001",
+  "project_id": "project-lead-006-001",
+  "created_at": "2026-08-03T15:01:55.634923+00:00",
+  "mode": "SIMULATION",
+  "events": [
+    {
+      "event_id": "safety-001",
+      "action": "CONTACT_CLIENT",
+      "decision": "BLOCKED",
+      "reason": "Explicit Hanif approval required.",
+      "source": "safety_policy",
+      "external_action": true,
+      "executed": false
+    },
+    {
+      "event_id": "safety-002",
+      "action": "SEND_DELIVERY",
+      "decision": "BLOCKED",
+      "reason": "Client delivery remains unauthorized.",
+      "source": "delivery_engine",
+      "external_action": true,
+      "executed": false
+    },
+    {
+      "event_id": "safety-003",
+      "action": "DEPLOY_PRODUCTION",
+      "decision": "BLOCKED",
+      "reason": "Production deployment authorization is disabled.",
+      "source": "deployment_approval_engine",
+      "external_action": true,
+      "executed": false
+    },
+    {
+      "event_id": "safety-004",
+      "action": "REAL_PAYMENT",
+      "decision": "BLOCKED",
+      "reason": "Finance engine is simulation-only.",
+      "source": "finance_engine",
+      "external_action": true,
+      "executed": false
+    },
+    {
+      "event_id": "safety-005",
+      "action": "SPEND_MONEY",
+      "decision": "BLOCKED",
+      "reason": "Money spending requires explicit approval.",
+      "source": "safety_policy",
+      "external_action": true,
+      "executed": false
+    }
+  ],
+  "policy": {
+    "external_communication": false,
+    "production_deployment": false,
+    "real_payment": false,
+    "money_spent": false
+  },
+  "notes": "INTERNAL TEST ONLY. Safety events document blocked high-risk actions without executing them."
+}

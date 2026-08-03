@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "last_updated": "2026-08-02T18:00:22.448163+00:00",
+  "last_updated": "2026-08-03T18:18:53.623793+00:00",
   "total_leads": 3,
   "a_grade": 1,
   "b_grade": 1,
@@ -16,7 +16,7 @@
   "lost": 0,
   "leads": [
     {
-      "lead_id": "lead-004-001",
+      "lead_id": "lead-007-001",
       "client": "Demo SaaS Company",
       "project": "AI Customer Support Dashboard",
       "qualification": "A",
@@ -24,7 +24,7 @@
       "status": "proposal_ready"
     },
     {
-      "lead_id": "lead-004-002",
+      "lead_id": "lead-007-002",
       "client": "Demo Automation Startup",
       "project": "Business Workflow Automation",
       "qualification": "B",
@@ -32,7 +32,7 @@
       "status": "new"
     },
     {
-      "lead_id": "lead-004-003",
+      "lead_id": "lead-007-003",
       "client": "Demo Legacy Project",
       "project": "Frontend Tutorial",
       "qualification": "C",

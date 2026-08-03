@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 
 import json
+
+from engine.state_transition import transition_state
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -130,7 +132,7 @@ def create_approval(lead, proposal_path):
 
     approval = {
         "approval_id": approval_id,
-        "loop_id": 1,
+        "loop_id": lead.get("loop_id", 1),
         "lead_id": lead["lead_id"],
         "client": lead["client"],
         "requested_action": "SEND_PROPOSAL",
@@ -209,7 +211,7 @@ def main():
 
     state = load_json(STATE_FILE)
 
-    state["stage"] = "approval"
+    transition_state(state, "approval")
     state["status"] = "waiting_for_hanif"
     state["leads_found"] = len(leads)
     state["qualified_leads"] = len(a_grade) + len(b_grade)

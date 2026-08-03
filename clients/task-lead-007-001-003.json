@@ -1,0 +1,20 @@
+{
+  "task_id": "task-lead-007-001-003",
+  "project_id": "project-lead-007-001",
+  "title": "Frontend implementation",
+  "description": "Implement the required web dashboard and user-facing functionality.",
+  "type": "development",
+  "assigned_agent": "",
+  "priority": "high",
+  "status": "todo",
+  "dependencies": [],
+  "repository": "",
+  "branch": "",
+  "files_changed": [],
+  "tests_required": [],
+  "acceptance_criteria": [],
+  "created_at": "2026-08-03T18:39:50.090349+00:00",
+  "started_at": "",
+  "completed_at": "",
+  "notes": "INTERNAL TEST WORKFLOW ONLY. No real client authorization."
+}

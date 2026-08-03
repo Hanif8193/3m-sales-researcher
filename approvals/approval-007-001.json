@@ -1,0 +1,17 @@
+{
+  "approval_id": "approval-007-001",
+  "loop_id": 7,
+  "lead_id": "lead-007-001",
+  "client": "Demo SaaS Company",
+  "requested_action": "SEND_PROPOSAL",
+  "proposal_file": "proposals/proposal-demo-saas-company-lead-007-001.md",
+  "source_url": "https://example.com/demo-saas-request",
+  "estimated_value": "$1500-$2500",
+  "proposal_summary": "Build a production-ready AI support dashboard with Next.js, FastAPI and AI/API integrations.",
+  "risk_notes": "TEST MODE. No external communication permitted.",
+  "status": "APPROVED",
+  "created_at": "2026-08-03T18:18:53.623793+00:00",
+  "reviewed_at": "2026-08-03T18:38:43.398834+00:00",
+  "reviewer": "Hanif",
+  "decision_notes": "TEST ONLY — Hanif approved Loop 7 proposal for internal project workflow testing."
+}

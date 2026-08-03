@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 
 import json
+
+from engine.state_transition import transition_state
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -78,7 +80,7 @@ def update_state():
 
     state = load_json(STATE_FILE)
 
-    state["stage"] = "development"
+    transition_state(state, "development")
     state["status"] = "project_active"
     state["active_projects"] = 1
     state["updated_at"] = utc_now()

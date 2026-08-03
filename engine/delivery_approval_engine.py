@@ -1,6 +1,8 @@
 import json
 import sys
 from datetime import datetime, timezone
+
+from engine.state_transition import transition_state
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,7 +60,7 @@ def approve_delivery(project_id):
 
     state = load_json(STATE_FILE)
     state["status"] = "delivery_approved"
-    state["stage"] = "payment_workflow"
+    transition_state(state, "payment_workflow")
     state["updated_at"] = now()
 
     save_json(delivery_path, delivery)

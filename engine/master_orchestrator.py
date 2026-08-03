@@ -4,8 +4,8 @@ import sys
 from pathlib import Path
 from datetime import datetime, timezone
 
-from engine.approval_gate import require_approval
-from engine.safety_policy import Action
+from engine.safety_policy import Action, check_action
+from engine.state_transition import start_new_research_loop
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,7 +44,7 @@ def run_engine(script, *args):
 
 
 def check_high_risk_action(action):
-    result = require_approval(action, approved=False)
+    result = check_action(action, approved=False)
 
     symbol = "✅" if result["allowed"] else "🛑"
 
@@ -92,11 +92,8 @@ def main():
     print()
 
     state["loop_id"] = loop_id
+    start_new_research_loop(state)
     state["status"] = "running"
-    state["stage"] = "research"
-    state["updated_at"] = datetime.now(
-        timezone.utc
-    ).isoformat()
 
     save_state(state)
 

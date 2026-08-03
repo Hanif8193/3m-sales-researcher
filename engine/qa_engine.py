@@ -3,6 +3,8 @@
 import json
 import sys
 from datetime import datetime, timezone
+
+from engine.state_transition import transition_state
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -121,10 +123,10 @@ def main():
 
     if all_passed:
         state["status"] = "qa_passed"
-        state["stage"] = "deployment_preparation"
+        transition_state(state, "deployment_preparation")
     else:
         state["status"] = "qa_failed"
-        state["stage"] = "fix"
+        transition_state(state, "fix")
 
     state["updated_at"] = now()
     save_json(STATE_FILE, state)

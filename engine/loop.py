@@ -4,6 +4,8 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from engine.state_transition import start_new_research_loop
+
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -102,8 +104,16 @@ def main():
 
     # This controller only manages state/reporting.
     # It does NOT perform research or external communication.
+    if state.get("stage") == "finance_complete":
+        start_new_research_loop(state)
+    elif state.get("stage") != "research":
+        raise RuntimeError(
+            "LOOP INITIALIZATION BLOCKED: "
+            f"unexpected stage {state.get('stage')!r}; "
+            "expected 'research' or 'finance_complete'."
+        )
+
     state["status"] = "ready"
-    state["stage"] = "research"
     state["leads_found"] = len(leads)
 
     state["qualified_leads"] = sum(

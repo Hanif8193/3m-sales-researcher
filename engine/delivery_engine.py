@@ -3,6 +3,8 @@
 import json
 import sys
 from datetime import datetime, timezone
+
+from engine.state_transition import transition_state
 from pathlib import Path
 
 from engine.approval_gate import enforce
@@ -136,7 +138,7 @@ def deliver(project_id):
 
     state = load(STATE_FILE)
     state["status"] = "waiting_for_hanif"
-    state["stage"] = "delivery_approval"
+    transition_state(state, "delivery_approval")
     state["updated_at"] = timestamp
     save(STATE_FILE, state)
 

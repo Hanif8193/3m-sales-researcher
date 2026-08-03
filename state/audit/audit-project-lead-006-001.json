@@ -1,0 +1,45 @@
+{
+  "audit_id": "audit-project-lead-006-001",
+  "project_id": "project-lead-006-001",
+  "created_at": "2026-08-03T15:00:40.967194+00:00",
+  "mode": "SIMULATION",
+  "events": [
+    {
+      "event": "PROJECT_COMPLETED",
+      "stage": "finance_complete",
+      "source": "finance_engine",
+      "mode": "SIMULATION"
+    },
+    {
+      "event": "PAYMENT_SIMULATED",
+      "stage": "payment_workflow",
+      "source": "finance_engine",
+      "mode": "SIMULATION"
+    },
+    {
+      "event": "RECOVERY_CHECKED",
+      "stage": "recovery",
+      "source": "recovery_engine",
+      "mode": "SIMULATION"
+    },
+    {
+      "event": "RETRY_BLOCKED_DUPLICATE",
+      "stage": "recovery",
+      "source": "retry_guard",
+      "mode": "SIMULATION"
+    },
+    {
+      "event": "CHECKPOINT_CREATED",
+      "stage": "recovery",
+      "source": "interrupted_recovery",
+      "mode": "SIMULATION"
+    }
+  ],
+  "safety": {
+    "external_communication": false,
+    "production_deployment": false,
+    "real_payment": false,
+    "money_spent": false
+  },
+  "notes": "INTERNAL TEST ONLY. Audit trail records workflow events without performing external actions."
+}
