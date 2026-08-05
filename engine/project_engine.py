@@ -33,6 +33,18 @@ def save_json(path, data):
         f.write("\n")
 
 
+SIMULATION_ONLY = True
+
+
+def assert_simulation_only():
+    """Project creation must remain simulation-only and fail closed."""
+    if not SIMULATION_ONLY:
+        raise RuntimeError(
+            "🛑 SAFETY VIOLATION: Project engine must remain "
+            "simulation-only."
+        )
+
+
 def slugify(value):
     return (
         value.lower()
@@ -93,6 +105,8 @@ def update_state():
 
 
 def create_project(approval_id):
+    assert_simulation_only()
+
     _, approval = find_approval(approval_id)
 
     if approval.get("status") != "APPROVED":
@@ -110,10 +124,19 @@ def create_project(approval_id):
 
     _, lead = find_lead(lead_id)
 
+    project_id = f"project-{lead_id}"
+    project_path = CLIENTS_DIR / f"{project_id}.json"
+
+    if project_path.exists():
+        print()
+        print(f"⏭️ Skipped: project {project_id} already exists.")
+        print("   No duplicate client/project/task records created.")
+        print("   active_projects was NOT incremented.")
+        return
+
     timestamp = utc_now()
 
     client_id = f"client-{lead_id}"
-    project_id = f"project-{lead_id}"
 
     client = {
         "client_id": client_id,

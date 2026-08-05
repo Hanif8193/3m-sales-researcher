@@ -28,7 +28,21 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
+SIMULATION_ONLY = True
+
+
+def assert_simulation_only():
+    """Deployment approval must remain simulation-only and fail closed."""
+    if not SIMULATION_ONLY:
+        raise RuntimeError(
+            "🛑 SAFETY VIOLATION: Deployment approval engine must "
+            "remain simulation-only."
+        )
+
+
 def approve_deployment(deployment_id):
+    assert_simulation_only()
+
     deployment_path = DEPLOYMENTS / f"{deployment_id}.json"
 
     if not deployment_path.exists():

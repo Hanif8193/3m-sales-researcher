@@ -52,25 +52,48 @@ def enforce_external_communication_block():
     enforce(Action.CONTACT_CLIENT)
 
 
+SIMULATION_ONLY = True
+
+
+def assert_simulation_only():
+    """
+    Deployment engine currently prepares packages only.
+
+    Fail closed if the flag is ever flipped off: no production
+    deployment, delivery, or external communication may ever occur.
+    """
+    if not SIMULATION_ONLY:
+        raise RuntimeError(
+            "🛑 SAFETY VIOLATION: Deployment engine must remain "
+            "simulation-only."
+        )
+
+
 def assert_preparation_only():
     """
     Deployment engine currently prepares packages only.
     No production deployment is performed here.
     """
+    assert_simulation_only()
     return True
 
 
-def main():
-    if len(sys.argv) != 2:
-        print("Usage: python3 engine/deployment_engine.py <project_id>")
-        sys.exit(1)
+def prepare_deployment(project_id):
+    """
+    Prepare a deployment package (deployment_preparation ->
+    deployment_approval).
 
-    project_id = sys.argv[1]
+    Idempotent: an existing package is never overwritten, so an
+    approved deployment can never be reverted to
+    READY_FOR_HANIF_APPROVAL on replay.
+    """
+    assert_simulation_only()
+
     project_path = CLIENTS_DIR / f"{project_id}.json"
 
     if not project_path.exists():
         print(f"❌ Project not found: {project_id}")
-        sys.exit(1)
+        return 1
 
     project = load_json(project_path)
 
@@ -80,7 +103,7 @@ def main():
             f"Project status is: {project.get('status')}"
         )
         print("QA must pass before deployment preparation.")
-        sys.exit(1)
+        return 1
 
     task_files = sorted(
         CLIENTS_DIR.glob(
@@ -93,7 +116,18 @@ def main():
 
         if task.get("qa", {}).get("result") != "PASSED":
             print(f"❌ QA failed: {path.name}")
-            sys.exit(1)
+            return 1
+
+    package_path = DEPLOYMENT_DIR / f"deployment-{project_id}.json"
+
+    if package_path.exists():
+        print(
+            f"⏭️ Skipped: deployment package {package_path.name} "
+            "already exists."
+        )
+        print("   Existing package preserved; approved states are")
+        print("   never reverted on replay.")
+        return 0
 
     DEPLOYMENT_DIR.mkdir(exist_ok=True)
 
@@ -183,6 +217,16 @@ def main():
     print(f"  - {package_path.relative_to(ROOT)}")
     print(f"  - {project_path.relative_to(ROOT)}")
     print(f"  - {STATE_FILE.relative_to(ROOT)}")
+
+    return 0
+
+
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: python3 engine/deployment_engine.py <project_id>")
+        return 1
+
+    raise SystemExit(prepare_deployment(sys.argv[1]))
 
 
 if __name__ == "__main__":

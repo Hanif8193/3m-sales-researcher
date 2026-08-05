@@ -114,10 +114,14 @@ def main():
 
     save_state(state)
 
-    print("🔎 STAGE 1 — LEAD RESEARCH")
+    print("🔎 STAGE 1 — CANONICAL LOOP STAGE (DERIVATION)")
     print()
 
-    run_engine("test_loop.py")
+    # Canonical loop stage: loop.py derives the per-loop counters,
+    # validates the reply-state invariant, writes the loop report and
+    # marks the loop ready. test_loop.py remains a dev-only harness
+    # and is no longer part of the production orchestration path.
+    run_engine("loop.py")
 
     state = load_state()
 

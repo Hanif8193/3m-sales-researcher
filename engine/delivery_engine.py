@@ -55,14 +55,26 @@ def enforce_client_contact_block():
     enforce(Action.CONTACT_CLIENT)
 
 
+SIMULATION_ONLY = True
+
+
 def assert_simulation_only():
     """
     Delivery engine must remain internal/test-only.
+
+    Fail closed if the flag is ever flipped off: no client delivery,
+    no invoice dispatch, and no external communication may ever occur.
     """
-    return True
+    if not SIMULATION_ONLY:
+        raise RuntimeError(
+            "🛑 SAFETY VIOLATION: Delivery engine must remain "
+            "simulation-only."
+        )
 
 
 def deliver(project_id):
+    assert_simulation_only()
+
     deployment_path = DEPLOYMENTS / f"deployment-{project_id}.json"
 
     if not deployment_path.exists():
@@ -82,6 +94,16 @@ def deliver(project_id):
         raise ValueError(
             "Production deployment authorization unexpectedly enabled."
         )
+
+    delivery_path = CLIENTS / f"delivery-{project_id}.json"
+
+    if delivery_path.exists():
+        print(
+            f"⏭️ Skipped: delivery {delivery_path.name} already exists."
+        )
+        print("   Existing delivery/invoice preserved (never reset")
+        print("   to PENDING on replay).")
+        return
 
     timestamp = now()
 

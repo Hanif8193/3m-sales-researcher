@@ -25,7 +25,21 @@ def save_json(path, data):
         f.write("\n")
 
 
+SIMULATION_ONLY = True
+
+
+def assert_simulation_only():
+    """Delivery approval must remain simulation-only and fail closed."""
+    if not SIMULATION_ONLY:
+        raise RuntimeError(
+            "🛑 SAFETY VIOLATION: Delivery approval engine must "
+            "remain simulation-only."
+        )
+
+
 def approve_delivery(project_id):
+    assert_simulation_only()
+
     delivery_path = CLIENTS_DIR / f"delivery-{project_id}.json"
     invoice_path = CLIENTS_DIR / f"invoice-{project_id}.json"
 

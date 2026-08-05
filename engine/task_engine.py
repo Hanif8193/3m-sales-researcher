@@ -28,6 +28,18 @@ def save_json(path, data):
         f.write("\n")
 
 
+SIMULATION_ONLY = True
+
+
+def assert_simulation_only():
+    """Task execution must remain simulation-only and fail closed."""
+    if not SIMULATION_ONLY:
+        raise RuntimeError(
+            "🛑 SAFETY VIOLATION: Task engine must remain "
+            "simulation-only."
+        )
+
+
 def execute_task(path):
     task = load_json(path)
 
@@ -90,20 +102,29 @@ def execute_task(path):
     return task
 
 
-def main():
-    if len(sys.argv) != 2:
-        print(
-            "Usage: python3 engine/task_engine.py <project_id>"
-        )
-        sys.exit(1)
+def run_tasks(project_id):
+    """
+    Execute all development tasks for a project (development -> qa).
 
-    project_id = sys.argv[1]
+    Idempotent: task execution only proceeds at stage 'development';
+    completed tasks are never re-executed and no counters change.
+    """
+    assert_simulation_only()
+
+    state = load_json(STATE_FILE)
+
+    if state.get("stage") != "development":
+        print(
+            f"⏭️ Skipped: task execution requires stage 'development' "
+            f"(current: {state.get('stage')})."
+        )
+        return 0
 
     project_path = CLIENTS_DIR / f"{project_id}.json"
 
     if not project_path.exists():
         print(f"❌ Project not found: {project_path}")
-        sys.exit(1)
+        return 1
 
     project = load_json(project_path)
 
@@ -115,7 +136,7 @@ def main():
 
     if not task_files:
         print(f"❌ No tasks found for {project_id}")
-        sys.exit(1)
+        return 1
 
     completed = 0
 
@@ -189,6 +210,18 @@ def main():
 
     print(f"  - {project_path.relative_to(ROOT)}")
     print(f"  - {STATE_FILE.relative_to(ROOT)}")
+
+    return 0
+
+
+def main():
+    if len(sys.argv) != 2:
+        print(
+            "Usage: python3 engine/task_engine.py <project_id>"
+        )
+        return 1
+
+    raise SystemExit(run_tasks(sys.argv[1]))
 
 
 if __name__ == "__main__":

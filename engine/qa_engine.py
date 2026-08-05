@@ -27,6 +27,18 @@ def save_json(path, data):
         f.write("\n")
 
 
+SIMULATION_ONLY = True
+
+
+def assert_simulation_only():
+    """QA review must remain simulation-only and fail closed."""
+    if not SIMULATION_ONLY:
+        raise RuntimeError(
+            "🛑 SAFETY VIOLATION: QA engine must remain "
+            "simulation-only."
+        )
+
+
 def review_task(path):
     task = load_json(path)
 
@@ -53,18 +65,29 @@ def review_task(path):
     return task, passed
 
 
-def main():
-    if len(sys.argv) != 2:
-        print("Usage: python3 engine/qa_engine.py <project_id>")
-        sys.exit(1)
+def run_qa(project_id):
+    """
+    Review all tasks for a project (qa -> deployment_preparation).
 
-    project_id = sys.argv[1]
+    Idempotent: QA only proceeds at stage 'qa'; tasks with a recorded
+    QA result are never re-reviewed.
+    """
+    assert_simulation_only()
+
+    state = load_json(STATE_FILE)
+
+    if state.get("stage") != "qa":
+        print(
+            f"⏭️ Skipped: QA requires stage 'qa' "
+            f"(current: {state.get('stage')})."
+        )
+        return 0
 
     project_path = CLIENTS_DIR / f"{project_id}.json"
 
     if not project_path.exists():
         print(f"❌ Project not found: {project_id}")
-        sys.exit(1)
+        return 1
 
     project = load_json(project_path)
 
@@ -76,7 +99,7 @@ def main():
 
     if not task_files:
         print("❌ No tasks found.")
-        sys.exit(1)
+        return 1
 
     print()
     print("🏢 3M SOFTWARE HOUSE — QA / CODE REVIEW ENGINE")
@@ -157,6 +180,16 @@ def main():
 
     print(f"  - {project_path.relative_to(ROOT)}")
     print(f"  - {STATE_FILE.relative_to(ROOT)}")
+
+    return 0
+
+
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: python3 engine/qa_engine.py <project_id>")
+        return 1
+
+    raise SystemExit(run_qa(sys.argv[1]))
 
 
 if __name__ == "__main__":
