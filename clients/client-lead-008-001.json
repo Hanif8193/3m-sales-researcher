@@ -1,0 +1,15 @@
+{
+  "client_id": "client-lead-008-001",
+  "lead_id": "lead-008-001",
+  "name": "Demo SaaS Company",
+  "company": "Demo SaaS Company",
+  "source_url": "https://example.com/demo-saas-request",
+  "contact_channel": "",
+  "contact_identifier": "",
+  "status": "internal_project",
+  "interest_level": "unknown",
+  "notes": "TEST WORKFLOW ONLY — client has not been contacted.",
+  "project_id": "project-lead-008-001",
+  "created_at": "2026-08-05T06:09:11.834713+00:00",
+  "updated_at": "2026-08-05T06:09:11.834713+00:00"
+}

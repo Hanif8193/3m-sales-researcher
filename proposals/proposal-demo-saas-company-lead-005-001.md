@@ -1,44 +1,52 @@
-# Proposal Draft — Demo SaaS Company
+# Proposal Draft
 
-Status: APPROVED
+Status: PENDING_APPROVAL
 
-## Understanding Your Project
+## Client
 
-You are looking for help with:
+Demo SaaS Company
+
+## Project
+
+AI Customer Support Dashboard
+
+## Understanding
+
+Based on the available project information, the client needs:
 
 Needs a web dashboard with AI-powered customer support and API integration.
 
 ## Proposed Approach
 
-We would approach the project using:
+Build a production-ready AI support dashboard with Next.js, FastAPI and AI/API integrations.
+
+## Relevant Capabilities
 
 Next.js, TypeScript, Python, FastAPI, AI integration, APIs, database
-
-The initial focus would be on building the core functionality, integrating the required APIs/services, and producing a reliable implementation that can be tested and extended.
 
 ## Expected Deliverables
 
 - Working implementation
 - Required API/backend integration
-- Frontend functionality
-- Database integration where required
+- Frontend functionality where applicable
 - Testing and validation
-- Deployment-ready project
+- Documentation
+- Deployment preparation if required
 
 ## Suggested Timeline
 
-Estimated initial delivery window: 1–3 weeks, depending on final scope.
+To be confirmed after requirements and scope are reviewed.
 
 ## Budget
 
-Published/test budget:
+Client budget:
 
 $1500-$2500
 
+No budget should be assumed beyond publicly available information.
+
 ## Call to Action
 
-We would first confirm the final scope, requirements, and acceptance criteria before beginning development.
-
----
+This is a draft for Hanif's review only.
 
 HANIF APPROVAL REQUIRED

@@ -1,0 +1,15 @@
+{
+  "invoice_id": "invoice-project-lead-008-001",
+  "project_id": "project-lead-008-001",
+  "client_id": "client-lead-008-001",
+  "status": "READY_FOR_HANIF_PAYMENT_WORKFLOW",
+  "amount": 2000,
+  "currency": "USD",
+  "description": "TEST ONLY \u2014 simulated project invoice.",
+  "issued_at": "2026-08-05T06:52:17.492579+00:00",
+  "due_date": "",
+  "paid_at": "",
+  "payment_method": "",
+  "transaction_reference": "",
+  "notes": "TEST ONLY. Invoice approved internally. No invoice sent and no real payment received."
+}

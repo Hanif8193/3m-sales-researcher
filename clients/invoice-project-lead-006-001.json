@@ -6,9 +6,9 @@
   "amount": 2000,
   "currency": "USD",
   "description": "TEST ONLY \u2014 simulated project invoice.",
-  "issued_at": "2026-08-03T13:55:34.852129+00:00",
+  "issued_at": "2026-08-05T05:31:45.992927+00:00",
   "due_date": "",
-  "paid_at": "2026-08-03T13:58:04.946412+00:00",
+  "paid_at": "2026-08-05T05:38:38.139620+00:00",
   "payment_method": "simulation",
   "transaction_reference": "TEST-PAYMENT-project-lead-006-001",
   "notes": "SIMULATION ONLY. Payment marked received internally. No real payment was processed."

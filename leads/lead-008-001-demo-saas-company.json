@@ -1,0 +1,29 @@
+{
+  "client": "Demo SaaS Company",
+  "project": "AI Customer Support Dashboard",
+  "problem": "Needs a web dashboard with AI-powered customer support and API integration.",
+  "source_url": "https://example.com/demo-saas-request",
+  "evidence": "TEST DATA — simulated active client request for development workflow testing.",
+  "skills_required": [
+    "Next.js",
+    "TypeScript",
+    "Python",
+    "FastAPI",
+    "AI integration",
+    "APIs",
+    "database"
+  ],
+  "budget": "$1500-$2500",
+  "lead_score": 10,
+  "qualification": "A",
+  "proposal_angle": "Build a production-ready AI support dashboard with Next.js, FastAPI and AI/API integrations.",
+  "status": "sent",
+  "researched_at": "2026-08-02T00:00:00Z",
+  "lead_id": "lead-008-001",
+  "loop_id": 8,
+  "test_mode": true,
+  "created_at": "2026-08-05T05:55:14.063084+00:00",
+  "updated_at": "2026-08-05T12:44:15.568230+00:00",
+  "proposal_sent": true,
+  "simulated_send_at": "2026-08-05T12:44:15.568230+00:00"
+}
