@@ -96,6 +96,55 @@ Ready for research.
     return report
 
 
+def validate_derived_reply_counters(
+    leads,
+    proposals_sent,
+    client_replies,
+    proposals_generated,
+):
+    """
+    Fail-closed validation of the derived reply-state counters.
+
+    Enforced BEFORE any state write so the state file can never be
+    produced in a way that violates the central invariant:
+
+        client_replies <= proposals_sent <= proposals_generated
+
+    * Replied-implies-sent: every lead with status == "replied" must
+      carry proposal_sent exactly True — the same prerequisite the
+      reply engine enforces at write time.
+    * Counter chain: the derived counters must preserve the chain
+      above.
+
+    Raises RuntimeError on the first violation. Performs no writes.
+    """
+    for lead in leads:
+        if (
+            lead.get("status") == "replied"
+            and lead.get("proposal_sent") is not True
+        ):
+            raise RuntimeError(
+                "REPLY DERIVATION BLOCKED: lead "
+                f"{lead.get('lead_id', '?')} is marked 'replied' without "
+                "proposal_sent == true. A reply may only follow a sent "
+                "proposal. Derived state was not written."
+            )
+
+    if client_replies > proposals_sent:
+        raise RuntimeError(
+            "COUNTER INVARIANT VIOLATION: client_replies "
+            f"({client_replies}) exceeds proposals_sent "
+            f"({proposals_sent}). Derived state was not written."
+        )
+
+    if proposals_sent > proposals_generated:
+        raise RuntimeError(
+            "COUNTER INVARIANT VIOLATION: proposals_sent "
+            f"({proposals_sent}) exceeds proposals_generated "
+            f"({proposals_generated}). Derived state was not written."
+        )
+
+
 def main():
     state = load_json(STATE_FILE)
     leads_index = load_json(LEADS_INDEX)
@@ -139,6 +188,21 @@ def main():
     state["client_replies"] = sum(
         1 for lead in leads
         if lead.get("status") == "replied"
+    )
+
+    # ---------------------------------------------------------------
+    # FAIL-CLOSED REPLY-STATE DERIVATION
+    #
+    # The derived counters must preserve:
+    #     client_replies <= proposals_sent <= proposals_generated
+    # and a replied lead must also be a sent lead (proposal_sent True).
+    # On any violation the derived state is NOT written.
+    # ---------------------------------------------------------------
+    validate_derived_reply_counters(
+        leads,
+        proposals_sent=state["proposals_sent"],
+        client_replies=state["client_replies"],
+        proposals_generated=state["proposals_generated"],
     )
 
     state["updated_at"] = utc_now()
