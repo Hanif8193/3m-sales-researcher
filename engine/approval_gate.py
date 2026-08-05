@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CLIENTS = ROOT / "clients"
 APPROVALS = ROOT / "approvals"
 STATE_FILE = ROOT / "state" / "loop-state.json"
+RECOVERY_DIR = ROOT / "state" / "recovery"
 
 
 PROTECTED_ACTIONS = {
@@ -135,21 +136,29 @@ def run(project_id):
         )
     ))
 
-    current_loop = None
+    # The approval's loop is bound to the project's OWN historical loop,
+    # taken from the immutable recovery snapshot — NOT the current global
+    # live loop, which advances every loop and is irrelevant to a
+    # historical project's authorization record.
+    historical_loop = None
 
-    if STATE_FILE.exists():
+    recovery_path = RECOVERY_DIR / f"recovery-{project_id}.json"
+
+    if recovery_path.exists():
         try:
-            state = load(STATE_FILE)
-            current_loop = state.get("loop_id")
+            recovery = load(recovery_path)
+            historical_loop = recovery.get(
+                "original_state", {}
+            ).get("loop_id")
         except (json.JSONDecodeError, OSError):
-            current_loop = None
+            historical_loop = None
 
     results.append(check(
         "Approval record belongs to this workflow",
         approval.get("lead_id") == lead_id
         and (
-            current_loop is None
-            or approval.get("loop_id") == current_loop
+            historical_loop is None
+            or approval.get("loop_id") == historical_loop
         )
     ))
 

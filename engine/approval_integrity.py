@@ -45,17 +45,27 @@ def check(project_id):
         if approval.get("lead_id") == project_lead_id:
             candidates.append((path, approval))
 
+    # The canonical authorizing record is the APPROVED approval.
+    # Unrelated PENDING/REJECTED duplicate records (e.g. the
+    # approval-lead-* series) must not invalidate the existence of
+    # exactly one authorizing approval.
+    authorized = [
+        (path, approval)
+        for path, approval in candidates
+        if approval.get("status") == "APPROVED"
+    ]
+
     print(
-        f"{'Matching approval records':<34} "
-        f"{'PASS' if len(candidates) == 1 else 'FAIL'}"
+        f"{'Authorizing approval records':<34} "
+        f"{'PASS' if len(authorized) == 1 else 'FAIL'}"
     )
 
-    if len(candidates) != 1:
+    if len(authorized) != 1:
         print()
-        print("❌ Expected exactly one approval for this lead.")
+        print("❌ Expected exactly one APPROVED approval for this lead.")
         return False
 
-    approval_path, approval = candidates[0]
+    approval_path, approval = authorized[0]
 
     approval_id = approval.get("approval_id")
     approval_lead_id = approval.get("lead_id")

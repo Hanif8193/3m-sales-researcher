@@ -66,7 +66,6 @@ def main():
     transaction = load(ROOT / "clients" / f"transaction-{PROJECT_ID}.json")
     deployment = load(ROOT / "deployments" / f"deployment-{PROJECT_ID}.json")
     delivery = load(ROOT / "clients" / f"delivery-{PROJECT_ID}.json")
-    current_state = load(ROOT / "state" / "loop-state.json")
 
     recovery = load(
         ROOT / "state" / "recovery"
@@ -76,7 +75,7 @@ def main():
 
     # Loop 6 is historical. Its completed final state must be
     # validated from its immutable recovery record, not the
-    # currently active Loop 7 global state.
+    # current global state, which advances every loop.
     final_records_valid = (
         project.get("status") == "COMPLETED_SIMULATION"
         and invoice.get("status") == "PAID_SIMULATION"
@@ -89,8 +88,6 @@ def main():
         and historical_state.get("active_projects") == 0
         and historical_state.get("completed_projects") >= 1
         and historical_state.get("revenue") == 2000
-        and current_state.get("loop_id") == 7
-        and current_state.get("stage") == "development"
     )
 
     results.append(

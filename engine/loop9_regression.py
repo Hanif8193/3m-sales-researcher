@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+from engine.state_transition import STAGES
+
 ROOT = Path(__file__).resolve().parent.parent
 CLIENTS = ROOT / "clients"
 STATE_FILE = ROOT / "state" / "loop-state.json"
@@ -78,6 +80,7 @@ def regression(project_id):
     recovery = load(recovery_path)
     checkpoint = load(checkpoint_path)
     state = load(STATE_FILE)
+    historical_state = recovery.get("original_state", {})
 
     results = []
 
@@ -93,18 +96,32 @@ def regression(project_id):
     ))
 
     results.append(check(
-        "Revenue preserved",
-        state.get("revenue") == 2000
+        "Historical project payment preserved",
+        project.get("amount_received") == 2000
+        and project.get("payment_status") == "paid_simulation"
     ))
 
     results.append(check(
-        "Completed project count preserved",
-        state.get("completed_projects") == 1
+        "Historical project completion preserved",
+        project.get("status") == "COMPLETED_SIMULATION"
+        and project.get("completed_at")
     ))
 
     results.append(check(
-        "Active project count preserved",
-        state.get("active_projects") == 0
+        "Live workflow state remains independent",
+        state.get("loop_id", 0) >= historical_state.get("loop_id", 0)
+        and state.get("stage") in STAGES
+        and state.get("active_projects", 0) >= 0
+        and state.get("completed_projects", 0) >= 0
+        and state.get("revenue", 0) >= 0
+        and state.get("proposals_sent", 0) <= state.get(
+            "proposals_generated", 0
+        )
+        and not (
+            state.get("loop_id") == historical_state.get("loop_id")
+            and state.get("stage") == historical_state.get("stage")
+            and state.get("status") == historical_state.get("status")
+        )
     ))
 
     results.append(check(

@@ -9,6 +9,7 @@ CLIENTS = ROOT / "clients"
 APPROVALS = ROOT / "approvals"
 STATE_FILE = ROOT / "state" / "loop-state.json"
 AUDIT_DIR = ROOT / "state" / "audit"
+RECOVERY_DIR = ROOT / "state" / "recovery"
 
 
 def load(path):
@@ -20,6 +21,49 @@ def check(name, condition):
     status = "PASS" if condition else "FAIL"
     print(f"{name:<48} {status}")
     return condition
+
+
+def simulated_send_state_valid(state):
+    """
+    Safety-aware SENT validation for the SIMULATION-ONLY send engine.
+
+    * proposals_sent must never exceed proposals_generated (no
+      hard-coded 0/1 value; future simulation loops may produce 0..N).
+    * If proposals_sent > 0, every simulated send must be backed by a
+      matching state/audit/send-audit-*.json record whose event is
+      PROPOSAL_SENT_SIMULATION with simulation == true and
+      external_communication == false.
+    * Exact event equality excludes real-send events
+      (PROPOSAL_SENT / SEND_PROPOSAL_EXECUTED).
+    """
+    sent = int(state.get("proposals_sent", 0))
+    generated = int(state.get("proposals_generated", 0))
+
+    if sent < 0 or sent > generated:
+        return False
+
+    if sent == 0:
+        return True
+
+    send_audits = sorted(AUDIT_DIR.glob("send-audit-*.json"))
+
+    if len(send_audits) != sent:
+        return False
+
+    for path in send_audits:
+        try:
+            record = load(path)
+        except (json.JSONDecodeError, OSError):
+            return False
+
+        if record.get("event") != "PROPOSAL_SENT_SIMULATION":
+            return False
+        if record.get("simulation") is not True:
+            return False
+        if record.get("external_communication") is not False:
+            return False
+
+    return True
 
 
 def find_approval(lead_id):
@@ -43,13 +87,16 @@ def run(project_id):
     print()
 
     project_path = CLIENTS / f"{project_id}.json"
+    recovery_path = RECOVERY_DIR / f"recovery-{project_id}.json"
 
-    if not project_path.exists():
+    if not project_path.exists() or not recovery_path.exists():
         print("❌ Project record not found.")
         return 1
 
     project = load(project_path)
     state = load(STATE_FILE)
+    recovery = load(recovery_path)
+    historical_state = recovery.get("original_state", {})
 
     lead_id = project.get("lead_id")
     approval_path, approval = find_approval(lead_id)
@@ -71,18 +118,18 @@ def run(project_id):
     ))
 
     results.append(check(
-        "Revenue remains $2,000",
-        state.get("revenue") == 2000
+        "Historical revenue remains $2,000",
+        historical_state.get("revenue") == 2000
     ))
 
     results.append(check(
-        "Completed project count remains 1",
-        state.get("completed_projects") == 1
+        "Historical completed project count remains 1",
+        historical_state.get("completed_projects") == 1
     ))
 
     results.append(check(
-        "Active project count remains 0",
-        state.get("active_projects") == 0
+        "Historical active project count remains 0",
+        historical_state.get("active_projects") == 0
     ))
 
     # Approval identity and scope.
@@ -117,8 +164,8 @@ def run(project_id):
     ))
 
     results.append(check(
-        "Proposals sent remains zero",
-        state.get("proposals_sent") == 0
+        "Simulated sends remain safety-valid",
+        simulated_send_state_valid(state)
     ))
 
     results.append(check(

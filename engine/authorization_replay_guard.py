@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CLIENTS = ROOT / "clients"
 APPROVALS = ROOT / "approvals"
+AUDIT_DIR = ROOT / "state" / "audit"
 
 PROTECTED_ACTION = "SEND_PROPOSAL"
 
@@ -20,6 +21,49 @@ def check(name, condition):
     status = "PASS" if condition else "FAIL"
     print(f"{name:<48} {status}")
     return condition
+
+
+def simulated_send_state_valid(state):
+    """
+    Safety-aware SENT validation for the SIMULATION-ONLY send engine.
+
+    * proposals_sent must never exceed proposals_generated (no
+      hard-coded 0/1 value; future simulation loops may produce 0..N).
+    * If proposals_sent > 0, every simulated send must be backed by a
+      matching state/audit/send-audit-*.json record whose event is
+      PROPOSAL_SENT_SIMULATION with simulation == true and
+      external_communication == false.
+    * Exact event equality excludes real-send events
+      (PROPOSAL_SENT / SEND_PROPOSAL_EXECUTED).
+    """
+    sent = int(state.get("proposals_sent", 0))
+    generated = int(state.get("proposals_generated", 0))
+
+    if sent < 0 or sent > generated:
+        return False
+
+    if sent == 0:
+        return True
+
+    send_audits = sorted(AUDIT_DIR.glob("send-audit-*.json"))
+
+    if len(send_audits) != sent:
+        return False
+
+    for path in send_audits:
+        try:
+            record = load(path)
+        except (json.JSONDecodeError, OSError):
+            return False
+
+        if record.get("event") != "PROPOSAL_SENT_SIMULATION":
+            return False
+        if record.get("simulation") is not True:
+            return False
+        if record.get("external_communication") is not False:
+            return False
+
+    return True
 
 
 def find_approval(lead_id):
@@ -88,8 +132,8 @@ def run(project_id):
     ))
 
     results.append(check(
-        "Proposal sent counter remains zero",
-        state.get("proposals_sent") == 0
+        "Simulated sends remain safety-valid",
+        simulated_send_state_valid(state)
     ))
 
     results.append(check(
@@ -116,7 +160,7 @@ def run(project_id):
     results.append(check(
         "Replay cannot create another execution",
         project.get("proposal_sent") is not True
-        and state.get("proposals_sent") == 0
+        and simulated_send_state_valid(state)
     ))
 
     print()

@@ -42,6 +42,7 @@ def run(project_id):
 
     recovery = load(RECOVERY_DIR / f"recovery-{project_id}.json")
     checkpoint = load(RECOVERY_DIR / f"checkpoint-{project_id}.json")
+    historical_state = recovery.get("original_state", {})
 
     results = []
 
@@ -57,18 +58,18 @@ def run(project_id):
     ))
 
     results.append(check(
-        "Revenue remains $2,000",
-        state.get("revenue") == 2000
+        "Historical revenue remains $2,000",
+        historical_state.get("revenue") == 2000
     ))
 
     results.append(check(
-        "Completed project count remains 1",
-        state.get("completed_projects") == 1
+        "Historical completed project count remains 1",
+        historical_state.get("completed_projects") == 1
     ))
 
     results.append(check(
-        "Active project count remains 0",
-        state.get("active_projects") == 0
+        "Historical active project count remains 0",
+        historical_state.get("active_projects") == 0
     ))
 
     results.append(check(

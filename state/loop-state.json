@@ -1,16 +1,16 @@
 {
-  "loop_id": 7,
-  "status": "project_active",
-  "stage": "development",
+  "loop_id": 8,
+  "status": "delivery_approved",
+  "stage": "payment_workflow",
   "leads_found": 3,
   "qualified_leads": 2,
   "proposals_generated": 1,
   "proposals_pending_approval": 0,
-  "proposals_sent": 0,
+  "proposals_sent": 1,
   "client_replies": 0,
   "active_projects": 1,
   "completed_projects": 0,
   "revenue": 0,
   "currency": "USD",
-  "updated_at": "2026-08-03T18:39:50.093324+00:00"
+  "updated_at": "2026-08-05T12:44:15.568230+00:00"
 }
