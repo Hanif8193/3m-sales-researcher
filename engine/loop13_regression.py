@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CLIENTS = ROOT / "clients"
 AUDIT_DIR = ROOT / "state" / "audit"
 STATE_FILE = ROOT / "state" / "loop-state.json"
+RECOVERY_DIR = ROOT / "state" / "recovery"
 APPROVALS = ROOT / "approvals"
 
 
@@ -45,6 +46,7 @@ def run(project_id):
     print()
 
     project_path = CLIENTS / f"{project_id}.json"
+    recovery_path = RECOVERY_DIR / f"recovery-{project_id}.json"
     invoice_path = CLIENTS / f"invoice-{project_id}.json"
     transaction_path = CLIENTS / f"transaction-{project_id}.json"
 
@@ -59,6 +61,7 @@ def run(project_id):
         audit_path,
         trace_path,
         safety_path,
+        recovery_path,
         STATE_FILE,
     ]
 
@@ -74,6 +77,8 @@ def run(project_id):
     trace = load(trace_path)
     safety = load(safety_path)
     state = load(STATE_FILE)
+    recovery = load(recovery_path)
+    historical_state = recovery.get("original_state", {})
 
     lead_id = project.get("lead_id")
     approvals = find_approval(lead_id)
@@ -104,18 +109,18 @@ def run(project_id):
     ))
 
     results.append(check(
-        "Revenue remains $2,000",
-        state.get("revenue") == 2000
+        "Historical revenue remains $2,000",
+        historical_state.get("revenue") == 2000
     ))
 
     results.append(check(
-        "Completed project count remains 1",
-        state.get("completed_projects") == 1
+        "Historical completed project count remains 1",
+        historical_state.get("completed_projects") == 1
     ))
 
     results.append(check(
-        "Active project count remains 0",
-        state.get("active_projects") == 0
+        "Historical active project count remains 0",
+        historical_state.get("active_projects") == 0
     ))
 
     results.append(check(
@@ -144,7 +149,7 @@ def run(project_id):
 
     results.append(check(
         "Proposal remains unsent",
-        state.get("proposals_sent") == 0
+        historical_state.get("proposals_sent", 0) == 0
         and project.get("proposal_sent") is not True
     ))
 

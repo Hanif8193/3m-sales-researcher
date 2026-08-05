@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from engine.state_transition import transition_state
 from pathlib import Path
 
-from engine.approval_gate import enforce
+from engine.safety_policy import enforce
 from engine.safety_policy import Action
 
 ROOT = Path(__file__).resolve().parents[1]

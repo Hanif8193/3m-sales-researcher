@@ -60,12 +60,27 @@ def main():
     state = load_state()
 
     previous_loop = state.get("loop_id", 0)
-    loop_id = previous_loop + 1
 
     print()
     print("🏢 3M SOFTWARE HOUSE — MASTER ORCHESTRATOR")
     print()
     print(f"Previous loop: {previous_loop}")
+    print(f"Current stage: {state.get('stage')}")
+    print()
+
+    # A new loop may only begin after the previous loop has
+    # completed its full lifecycle.
+    if state.get("stage") != "finance_complete":
+        raise RuntimeError(
+            "MASTER ORCHESTRATOR BLOCKED: "
+            f"loop {previous_loop} is currently at "
+            f"stage {state.get('stage')!r}. "
+            "A new loop may only start after "
+            "'finance_complete'."
+        )
+
+    loop_id = previous_loop + 1
+
     print(f"Starting loop: {loop_id}")
     print()
 
@@ -91,6 +106,8 @@ def main():
     print("Explicit Hanif approval is required.")
     print()
 
+    # Only mutate loop identity after the completion boundary
+    # has been verified.
     state["loop_id"] = loop_id
     start_new_research_loop(state)
     state["status"] = "running"

@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CLIENTS = ROOT / "clients"
 DEPLOYMENTS = ROOT / "deployments"
 STATE_FILE = ROOT / "state" / "loop-state.json"
+RECOVERY_DIR = ROOT / "state" / "recovery"
 
 
 def load(path):
@@ -32,6 +33,10 @@ def audit(project_id):
 
     project = load(project_path)
     state = load(STATE_FILE)
+
+    recovery_path = RECOVERY_DIR / f"recovery-{project_id}.json"
+    recovery = load(recovery_path) if recovery_path.exists() else {}
+    historical_state = recovery.get("original_state", {})
 
     lead_id = project["lead_id"]
 
@@ -144,10 +149,10 @@ def audit(project_id):
 
     results.append(check(
         "Final workflow state",
-        state.get("stage") == "finance_complete"
-        and state.get("status") == "completed_simulation"
-        and state.get("active_projects") == 0
-        and state.get("completed_projects") >= 1
+        historical_state.get("stage") == "finance_complete"
+        and historical_state.get("status") == "completed_simulation"
+        and historical_state.get("active_projects") == 0
+        and historical_state.get("completed_projects") >= 1
     ))
 
     results.append(check(

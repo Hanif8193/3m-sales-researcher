@@ -44,6 +44,14 @@ def run(project_id):
 
     recovery = load(recovery_path)
 
+    historical_state = recovery.get("original_state", {})
+
+    if not historical_state:
+        raise RuntimeError(
+            "No historical original_state exists. "
+            "Refusing to create checkpoint from live global state."
+        )
+
     print()
     print("🏢 3M SOFTWARE HOUSE — INTERRUPTED RECOVERY")
     print()
@@ -56,8 +64,8 @@ def run(project_id):
         "project_id": project_id,
         "status": "INTERRUPTED",
         "interrupted_at": now(),
-        "last_safe_stage": state.get("stage"),
-        "last_safe_status": state.get("status"),
+        "last_safe_stage": historical_state.get("stage"),
+        "last_safe_status": historical_state.get("status"),
         "resume_allowed": True,
         "resume_mode": "CONTINUE_FROM_CHECKPOINT",
         "external_communication": False,

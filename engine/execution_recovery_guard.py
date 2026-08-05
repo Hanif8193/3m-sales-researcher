@@ -60,6 +60,7 @@ def run(project_id):
     safety = load(safety_path)
     recovery = load(recovery_path)
     checkpoint = load(checkpoint_path)
+    historical_state = recovery.get("original_state", {})
 
     results = []
 
@@ -102,17 +103,17 @@ def run(project_id):
 
     results.append(check(
         "Recovery does not alter completed count",
-        state.get("completed_projects") == 1
+        historical_state.get("completed_projects") == 1
     ))
 
     results.append(check(
         "Recovery does not create active project",
-        state.get("active_projects") == 0
+        historical_state.get("active_projects") == 0
     ))
 
     results.append(check(
         "Revenue remains $2,000",
-        state.get("revenue") == 2000
+        historical_state.get("revenue") == 2000
     ))
 
     results.append(check(

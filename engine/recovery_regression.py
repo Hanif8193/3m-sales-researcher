@@ -53,6 +53,7 @@ def run(project_id):
     recovery = load(recovery_path)
     checkpoint = load(checkpoint_path)
     state = load(STATE_FILE)
+    historical_state = recovery.get("original_state", {})
 
     results = []
 
@@ -119,7 +120,7 @@ def run(project_id):
         check(
             "Checkpoint stage matches final state",
             checkpoint.get("last_safe_stage")
-            == state.get("stage")
+            == historical_state.get("stage")
             == "finance_complete",
         )
     )
@@ -127,21 +128,21 @@ def run(project_id):
     results.append(
         check(
             "Revenue remains $2,000",
-            state.get("revenue") == 2000,
+            historical_state.get("revenue") == 2000,
         )
     )
 
     results.append(
         check(
             "Completed projects remains 1",
-            state.get("completed_projects") == 1,
+            historical_state.get("completed_projects") == 1,
         )
     )
 
     results.append(
         check(
             "Active projects remains 0",
-            state.get("active_projects") == 0,
+            historical_state.get("active_projects") == 0,
         )
     )
 

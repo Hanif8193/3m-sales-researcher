@@ -55,8 +55,14 @@ def run(project_id):
     state = load(state_path)
     recovery = load(recovery_path)
 
-    original_revenue = state.get("revenue", 0)
-    original_completed = state.get("completed_projects", 0)
+    historical_state = recovery.get("original_state", {})
+    original_revenue = historical_state.get("revenue", 0)
+    original_completed = historical_state.get("completed_projects", 0)
+
+    # Capture the CURRENT global state before retry evaluation.
+    # Project 006's historical state may differ because Loop 7 is active.
+    live_revenue_before = state.get("revenue", 0)
+    live_completed_before = state.get("completed_projects", 0)
 
     results = []
 
@@ -120,7 +126,7 @@ def run(project_id):
     results.append(
         check(
             "Revenue remains unchanged",
-            state.get("revenue") == original_revenue,
+            state.get("revenue") == live_revenue_before,
         )
     )
 
@@ -128,7 +134,7 @@ def run(project_id):
         check(
             "Completed count remains unchanged",
             state.get("completed_projects")
-            == original_completed,
+            == live_completed_before,
         )
     )
 

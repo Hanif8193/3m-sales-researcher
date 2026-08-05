@@ -45,20 +45,25 @@ def run(project_id):
     print(f"Recovery: {recovery_id}")
     print()
 
+    # Historical recovery state is immutable.
+    # Never replace it with the current global Loop 7 state.
+    existing = load(recovery_path) if recovery_path.exists() else {}
+
+    historical_state = existing.get("original_state")
+
+    if not historical_state:
+        raise RuntimeError(
+            "No historical original_state exists. "
+            "Refusing to create recovery history from live global state."
+        )
+
     recovery = {
         "recovery_id": recovery_id,
         "project_id": project_id,
         "mode": "SIMULATION",
         "status": "RECOVERY_CHECKED",
-        "created_at": now(),
-        "original_state": {
-            "loop_id": state.get("loop_id"),
-            "stage": state.get("stage"),
-            "status": state.get("status"),
-            "active_projects": state.get("active_projects"),
-            "completed_projects": state.get("completed_projects"),
-            "revenue": state.get("revenue"),
-        },
+        "created_at": existing.get("created_at", now()),
+        "original_state": historical_state,
         "failure_simulation": {
             "failure_detected": True,
             "failure_type": "SIMULATED_TRANSIENT_FAILURE",
@@ -72,8 +77,8 @@ def run(project_id):
             "money_spent": False,
         },
         "notes": (
-            "SIMULATION ONLY. Recovery state recorded without "
-            "changing the completed workflow."
+            "SIMULATION ONLY. Historical recovery state is preserved "
+            "and the current global workflow state is not modified."
         ),
     }
 

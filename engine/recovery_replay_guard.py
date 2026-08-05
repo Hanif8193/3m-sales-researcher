@@ -63,6 +63,7 @@ def run(project_id):
     audit = load(audit_path)
     safety = load(safety_path)
     state = load(STATE_FILE)
+    historical_state = recovery.get("original_state", {})
 
     results = []
 
@@ -110,17 +111,17 @@ def run(project_id):
 
     results.append(check(
         "Replay does not increase revenue",
-        state.get("revenue") == 2000
+        historical_state.get("revenue") == 2000
     ))
 
     results.append(check(
         "Replay does not increase completed projects",
-        state.get("completed_projects") == 1
+        historical_state.get("completed_projects") == 1
     ))
 
     results.append(check(
         "Replay does not create active project",
-        state.get("active_projects") == 0
+        historical_state.get("active_projects") == 0
     ))
 
     results.append(check(

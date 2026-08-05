@@ -73,6 +73,22 @@ def check_action(action: Action, approved: bool = False) -> dict:
     }
 
 
+
+def enforce(action: Action, approved: bool = False) -> None:
+    """
+    Central fail-closed enforcement for protected actions.
+
+    Internal actions proceed normally. High-risk actions are blocked
+    unless explicit approval is supplied.
+    """
+    result = check_action(action, approved=approved)
+
+    if not result["allowed"]:
+        raise PermissionError(
+            f"SAFETY GATE BLOCKED: {result['action']}. "
+            f"{result['reason']}"
+        )
+
 def print_policy():
     """Display the current safety policy."""
     print()

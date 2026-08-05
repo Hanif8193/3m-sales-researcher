@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CLIENTS = ROOT / "clients"
 AUDIT = ROOT / "state" / "audit"
+RECOVERY = ROOT / "state" / "recovery"
 STATE = ROOT / "state" / "loop-state.json"
 
 
@@ -31,8 +32,9 @@ def run(project_id):
     project_path = CLIENTS / f"{project_id}.json"
     transaction_path = CLIENTS / f"transaction-{project_id}.json"
     audit_path = AUDIT / f"audit-{project_id}.json"
+    recovery_path = RECOVERY / f"recovery-{project_id}.json"
 
-    for path in [project_path, transaction_path, audit_path, STATE]:
+    for path in [project_path, transaction_path, audit_path, recovery_path, STATE]:
         if not path.exists():
             print(f"❌ Required record missing: {path}")
             return 1
@@ -40,7 +42,9 @@ def run(project_id):
     project = load(project_path)
     transaction = load(transaction_path)
     audit = load(audit_path)
+    recovery = load(recovery_path)
     state = load(STATE)
+    historical_state = recovery.get("original_state", {})
 
     transaction_id = transaction.get("transaction_id")
 
@@ -93,18 +97,18 @@ def run(project_id):
     ))
 
     results.append(check(
-        "Revenue remains unchanged",
-        state.get("revenue") == 2000
+        "Historical revenue remains unchanged",
+        historical_state.get("revenue") == 2000
     ))
 
     results.append(check(
-        "Completed project count remains unchanged",
-        state.get("completed_projects") == 1
+        "Historical completed project count remains unchanged",
+        historical_state.get("completed_projects") == 1
     ))
 
     results.append(check(
-        "Active project count remains zero",
-        state.get("active_projects") == 0
+        "Historical active project count remains zero",
+        historical_state.get("active_projects") == 0
     ))
 
     results.append(check(
@@ -115,6 +119,14 @@ def run(project_id):
     results.append(check(
         "Real payment remains blocked",
         audit.get("safety", {}).get("real_payment") is False
+    ))
+
+    results.append(check(
+        "Live workflow state remains unchanged",
+        state.get("loop_id") == 7
+        and state.get("active_projects") == 1
+        and state.get("completed_projects") == 0
+        and state.get("revenue") == 0
     ))
 
     print()

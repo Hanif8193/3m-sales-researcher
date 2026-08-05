@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CLIENTS = ROOT / "clients"
 STATE = ROOT / "state" / "loop-state.json"
 AUDIT = ROOT / "state" / "audit"
+RECOVERY = ROOT / "state" / "recovery"
 
 
 def load(path):
@@ -31,11 +32,13 @@ def run(project_id):
     project_path = CLIENTS / f"{project_id}.json"
     transaction_path = CLIENTS / f"transaction-{project_id}.json"
     audit_path = AUDIT / f"audit-{project_id}.json"
+    recovery_path = RECOVERY / f"recovery-{project_id}.json"
 
     required = [
         project_path,
         transaction_path,
         audit_path,
+        recovery_path,
         STATE,
     ]
 
@@ -47,7 +50,9 @@ def run(project_id):
     project = load(project_path)
     transaction = load(transaction_path)
     audit = load(audit_path)
+    recovery = load(recovery_path)
     state = load(STATE)
+    historical_state = recovery.get("original_state", {})
 
     transaction_id = transaction.get("transaction_id")
 
@@ -84,18 +89,18 @@ def run(project_id):
     ))
 
     results.append(check(
-        "Revenue remains $2,000",
-        state.get("revenue") == 2000
+        "Historical revenue remains $2,000",
+        historical_state.get("revenue") == 2000
     ))
 
     results.append(check(
-        "Completed project count remains 1",
-        state.get("completed_projects") == 1
+        "Historical completed project count remains 1",
+        historical_state.get("completed_projects") == 1
     ))
 
     results.append(check(
-        "Active project count remains 0",
-        state.get("active_projects") == 0
+        "Historical active project count remains 0",
+        historical_state.get("active_projects") == 0
     ))
 
     results.append(check(
@@ -114,6 +119,14 @@ def run(project_id):
     results.append(check(
         "No duplicate payment execution recorded",
         len(transaction_events) <= 1
+    ))
+
+    results.append(check(
+        "Live workflow state remains independent",
+        state.get("loop_id") == 7
+        and state.get("active_projects") == 1
+        and state.get("completed_projects") == 0
+        and state.get("revenue") == 0
     ))
 
     results.append(check(

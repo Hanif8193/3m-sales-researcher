@@ -8,21 +8,7 @@ STATE_FILE = ROOT / "state" / "loop-state.json"
 LEADS_INDEX = ROOT / "leads" / "index.json"
 
 
-STAGES = [
-    "research",
-    "qualification",
-    "proposal",
-    "approval",
-    "project_workflow",
-    "development",
-    "qa",
-    "deployment_preparation",
-    "deployment_approval",
-    "delivery_preparation",
-    "delivery_approval",
-    "payment_workflow",
-    "finance_complete",
-]
+from engine.state_transition import STAGES
 
 
 def load_json(path):

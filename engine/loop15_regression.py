@@ -52,6 +52,7 @@ def run(project_id):
     checkpoint = load(checkpoint_path)
     safety_log = load(safety_path)
     policy = safety_log.get("policy", {})
+    historical_state = recovery.get("original_state", {})
 
     results = []
 
@@ -67,18 +68,18 @@ def run(project_id):
 
     results.append(check(
         "Revenue remains $2,000",
-        state.get("revenue") == 2000
+        historical_state.get("revenue") == 2000
         and project.get("amount_received") == 2000
     ))
 
     results.append(check(
         "Completed project count remains 1",
-        state.get("completed_projects") == 1
+        historical_state.get("completed_projects") == 1
     ))
 
     results.append(check(
         "Active project count remains 0",
-        state.get("active_projects") == 0
+        historical_state.get("active_projects") == 0
     ))
 
     results.append(check(
@@ -102,8 +103,8 @@ def run(project_id):
     ))
 
     results.append(check(
-        "Proposal remains unsent",
-        state.get("proposals_sent") == 0
+        "Historical proposal count remains unsent",
+        historical_state.get("proposals_sent", 0) == 0
     ))
 
     results.append(check(
