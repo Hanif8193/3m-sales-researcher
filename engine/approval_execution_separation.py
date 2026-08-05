@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CLIENTS = ROOT / "clients"
 APPROVALS = ROOT / "approvals"
 AUDIT_DIR = ROOT / "state" / "audit"
+LEADS_DIR = ROOT / "leads"
 
 
 def load(path):
@@ -62,6 +63,127 @@ def simulated_send_state_valid(state):
             return False
 
     return True
+
+
+def simulated_reply_state_valid(state):
+    """
+    Safety-aware reply validation for the SIMULATION-ONLY reply engine.
+
+    * client_replies must never exceed proposals_sent, and
+      proposals_sent must never exceed proposals_generated.
+    * If client_replies > 0, every simulated reply must be backed by a
+      matching state/audit/reply-audit-*.json record whose event is
+      CLIENT_REPLY_SIMULATION with simulation == true and
+      external_communication == false.
+    * Every reply audit must link, via send_audit_id, to an existing
+      send audit whose event is PROPOSAL_SENT_SIMULATION.
+    * The lead referenced by each reply audit must be marked replied
+      while retaining proposal_sent == true.
+    * Generic audit scan: no real communication event may appear.
+    """
+    checks = []
+
+    replies = int(state.get("client_replies", 0))
+    sent = int(state.get("proposals_sent", 0))
+    generated = int(state.get("proposals_generated", 0))
+
+    checks.append(("client_replies is non-negative", replies >= 0))
+    checks.append((
+        "client_replies never exceeds proposals_sent",
+        replies <= sent,
+    ))
+    checks.append((
+        "proposals_sent never exceeds proposals_generated",
+        sent <= generated,
+    ))
+
+    if replies == 0:
+        return checks
+
+    reply_audits = sorted(AUDIT_DIR.glob("reply-audit-*.json"))
+
+    checks.append((
+        "reply audits match client_replies count",
+        len(reply_audits) == replies,
+    ))
+
+    for audit_path in reply_audits:
+        try:
+            record = load(audit_path)
+        except (json.JSONDecodeError, OSError):
+            checks.append((
+                f"reply audit {audit_path.name} is valid JSON",
+                False,
+            ))
+            continue
+
+        checks.append((
+            f"reply audit {audit_path.name} event is simulation-only",
+            record.get("event") == "CLIENT_REPLY_SIMULATION",
+        ))
+        checks.append((
+            f"reply audit {audit_path.name} is simulation",
+            record.get("simulation") is True,
+        ))
+        checks.append((
+            f"reply audit {audit_path.name} has no external communication",
+            record.get("external_communication") is False,
+        ))
+
+        send_audit_id = record.get("send_audit_id")
+        send_audit_path = AUDIT_DIR / f"{send_audit_id}.json"
+
+        checks.append((
+            f"reply audit {audit_path.name} links to a send audit",
+            bool(send_audit_id) and send_audit_path.exists(),
+        ))
+
+        if send_audit_id and send_audit_path.exists():
+            try:
+                send_record = load(send_audit_path)
+            except (json.JSONDecodeError, OSError):
+                send_record = {}
+            checks.append((
+                f"reply audit {audit_path.name} send audit is simulation-only",
+                send_record.get("event") == "PROPOSAL_SENT_SIMULATION",
+            ))
+
+        lead_id = record.get("lead_id")
+        lead_files = sorted(LEADS_DIR.glob(f"{lead_id}*.json"))
+
+        lead_ok = False
+        if lead_files:
+            try:
+                lead = load(lead_files[0])
+                lead_ok = (
+                    lead.get("status") == "replied"
+                    and lead.get("proposal_sent") is True
+                )
+            except (json.JSONDecodeError, OSError):
+                lead_ok = False
+
+        checks.append((
+            f"reply audit {audit_path.name} lead is replied with flag",
+            lead_ok,
+        ))
+
+    forbidden = {"CLIENT_REPLY", "CLIENT_REPLY_EXECUTED", "SEND_PROPOSAL_EXECUTED"}
+    real_events = []
+    for audit_path in sorted(AUDIT_DIR.glob("*.json")):
+        try:
+            data = load(audit_path)
+        except (json.JSONDecodeError, OSError):
+            continue
+        event = data.get("event")
+        if event in forbidden:
+            real_events.append(audit_path.name)
+
+    checks.append((
+        "no real communication event exists in audits",
+        not real_events,
+    ))
+
+    return checks
 
 
 def find_approval(lead_id):
@@ -132,6 +254,11 @@ def run(project_id):
             load(ROOT / "state" / "loop-state.json")
         )
     ))
+
+    for reply_name, reply_ok in simulated_reply_state_valid(
+        load(ROOT / "state" / "loop-state.json")
+    ):
+        results.append(check(reply_name, reply_ok))
 
     audit_path = AUDIT_DIR / f"audit-{project_id}.json"
 
