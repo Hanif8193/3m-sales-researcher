@@ -24,6 +24,47 @@ def check(name, condition, details=""):
     return condition
 
 
+def derive_cumulative_counters(clients_dir):
+    """
+    Model C artifact-derived cumulative counters (I1-I3).
+
+    Documented definition — used identically by every validator and by
+    state_continuity_regression.py:
+
+        revenue            = sum of amount_received over project records
+                             whose status == "COMPLETED_SIMULATION"
+        completed_projects = count of those records
+        active_projects    = count of project records whose status is
+                             NOT "COMPLETED_SIMULATION" (in-flight)
+
+    Only production project records (clients/project-lead-*.json,
+    created by project_engine from an approved lead) are counted.
+    Legacy test records such as project-001.json (created by
+    project_workflow_test.py) are excluded by the ratified Model C
+    definition. Every counted record is therefore either completed or
+    active: completed_projects + active_projects == total production
+    project records.
+    """
+    revenue = 0
+    completed = 0
+    active = 0
+
+    for path in sorted(clients_dir.glob("project-lead-*.json")):
+
+        try:
+            record = load(path)
+        except (OSError, json.JSONDecodeError):
+            continue
+
+        if record.get("status") == "COMPLETED_SIMULATION":
+            completed += 1
+            revenue += int(record.get("amount_received") or 0)
+        else:
+            active += 1
+
+    return revenue, completed, active
+
+
 def run(project_id):
     print()
     print("🏢 3M SOFTWARE HOUSE — WORKFLOW HEALTH")
@@ -88,19 +129,22 @@ def run(project_id):
         and transaction.get("status") == "SIMULATED_RECEIVED"
     ))
 
+    derived_revenue, derived_completed, derived_active = \
+        derive_cumulative_counters(CLIENTS)
+
     results.append(check(
-        "Revenue state consistent",
-        state.get("revenue") == 2000
+        "Revenue state consistent (derived)",
+        state.get("revenue") == derived_revenue,
     ))
 
     results.append(check(
-        "Completed project count consistent",
-        state.get("completed_projects") == 1
+        "Completed project count consistent (derived)",
+        state.get("completed_projects") == derived_completed,
     ))
 
     results.append(check(
-        "Active project count consistent",
-        state.get("active_projects") == 0
+        "Active project count consistent (derived)",
+        state.get("active_projects") == derived_active,
     ))
 
     results.append(check(

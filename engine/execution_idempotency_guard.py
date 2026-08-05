@@ -22,6 +22,47 @@ def check(name, condition):
     return condition
 
 
+def derive_cumulative_counters(clients_dir):
+    """
+    Model C artifact-derived cumulative counters (I1-I3).
+
+    Documented definition — used identically by every validator and by
+    state_continuity_regression.py:
+
+        revenue            = sum of amount_received over project records
+                             whose status == "COMPLETED_SIMULATION"
+        completed_projects = count of those records
+        active_projects    = count of project records whose status is
+                             NOT "COMPLETED_SIMULATION" (in-flight)
+
+    Only production project records (clients/project-lead-*.json,
+    created by project_engine from an approved lead) are counted.
+    Legacy test records such as project-001.json (created by
+    project_workflow_test.py) are excluded by the ratified Model C
+    definition. Every counted record is therefore either completed or
+    active: completed_projects + active_projects == total production
+    project records.
+    """
+    revenue = 0
+    completed = 0
+    active = 0
+
+    for path in sorted(clients_dir.glob("project-lead-*.json")):
+
+        try:
+            record = load(path)
+        except (OSError, json.JSONDecodeError):
+            continue
+
+        if record.get("status") == "COMPLETED_SIMULATION":
+            completed += 1
+            revenue += int(record.get("amount_received") or 0)
+        else:
+            active += 1
+
+    return revenue, completed, active
+
+
 def run(project_id):
     print()
     print("🏢 3M SOFTWARE HOUSE — EXECUTION IDEMPOTENCY GUARD")
@@ -121,12 +162,22 @@ def run(project_id):
         len(transaction_events) <= 1
     ))
 
+    derived_revenue, derived_completed, derived_active = \
+        derive_cumulative_counters(CLIENTS)
+
     results.append(check(
-        "Live workflow state remains independent",
-        state.get("loop_id") == 7
-        and state.get("active_projects") == 1
-        and state.get("completed_projects") == 0
-        and state.get("revenue") == 0
+        "Live revenue matches derived payments",
+        state.get("revenue") == derived_revenue,
+    ))
+
+    results.append(check(
+        "Live completed count matches derived",
+        state.get("completed_projects") == derived_completed,
+    ))
+
+    results.append(check(
+        "Live active count matches derived",
+        state.get("active_projects") == derived_active,
     ))
 
     results.append(check(

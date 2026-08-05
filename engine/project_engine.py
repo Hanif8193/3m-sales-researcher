@@ -82,7 +82,11 @@ def update_state():
 
     transition_state(state, "development")
     state["status"] = "project_active"
-    state["active_projects"] = 1
+
+    # Model C: active_projects is a cumulative counter across in-flight
+    # project records. Increment the existing count instead of
+    # overwriting it so earlier projects are never lost.
+    state["active_projects"] = state.get("active_projects", 0) + 1
     state["updated_at"] = utc_now()
 
     save_json(STATE_FILE, state)

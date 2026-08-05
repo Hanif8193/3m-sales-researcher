@@ -8,9 +8,9 @@
   "proposals_pending_approval": 0,
   "proposals_sent": 1,
   "client_replies": 1,
-  "active_projects": 1,
-  "completed_projects": 0,
-  "revenue": 0,
+  "active_projects": 2,
+  "completed_projects": 5,
+  "revenue": 10000,
   "currency": "USD",
   "updated_at": "2026-08-05T14:35:37.086209+00:00"
 }

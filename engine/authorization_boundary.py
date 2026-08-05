@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+from engine.state_transition import STAGES
+
 ROOT = Path(__file__).resolve().parent.parent
 CLIENTS = ROOT / "clients"
 AUDIT_DIR = ROOT / "state" / "audit"
@@ -49,7 +51,12 @@ def run(project_id):
     results.append(check(
         "Completed workflow is simulation-only",
         project.get("status") == "COMPLETED_SIMULATION"
-        and state.get("status") == "completed_simulation"
+        and project.get("payment_status") == "paid_simulation"
+    ))
+
+    results.append(check(
+        "Live stage follows canonical lifecycle",
+        state.get("stage") in STAGES
     ))
 
     results.append(check(

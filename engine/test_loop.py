@@ -229,9 +229,11 @@ HANIF APPROVAL REQUIRED
     state["proposals_pending_approval"] = approval_count
     state["proposals_sent"] = 0
     state["client_replies"] = 0
-    state["active_projects"] = 0
-    state["completed_projects"] = 0
-    state["revenue"] = 0
+
+    # Model C: revenue / completed_projects / active_projects are
+    # cumulative across loops. The canonical loop boundary
+    # (start_new_research_loop -> reset_per_loop_counters) owns the
+    # per-loop resets; this test harness must NOT zero cumulative state.
     state["currency"] = "USD"
     state["updated_at"] = now
 

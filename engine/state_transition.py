@@ -163,6 +163,54 @@ def assert_transition_allowed(current_stage, target_stage):
         )
 
 
+# ---------------------------------------------------------------------------
+# MODEL C — CUMULATIVE vs PER-LOOP STATE
+# ---------------------------------------------------------------------------
+#
+# state/loop-state.json deliberately mixes two scopes:
+#
+#   * current-loop workflow fields (reset at every loop boundary)
+#   * cumulative financial/project counters (accumulate across loops)
+#
+# The canonical loop boundary (start_new_research_loop) resets ONLY the
+# per-loop fields below. revenue / completed_projects / active_projects
+# are cumulative and are NEVER reset by the lifecycle boundary, so
+# completed-project contributions survive loop transitions.
+
+PER_LOOP_COUNTERS = (
+    "leads_found",
+    "qualified_leads",
+    "proposals_generated",
+    "proposals_pending_approval",
+    "proposals_sent",
+    "client_replies",
+)
+
+# Cumulative counters preserved by the loop boundary (Model C):
+# revenue, completed_projects, active_projects. They are never reset
+# here and are intentionally NOT listed in PER_LOOP_COUNTERS.
+
+
+def reset_per_loop_counters(state):
+    """
+    Reset only the current-loop workflow counters.
+
+    Cumulative financial/project counters (revenue, completed_projects,
+    active_projects) and loop_id are intentionally preserved so that
+    completed-project contributions survive loop boundaries (Model C).
+    """
+
+    if not isinstance(state, dict):
+        raise TypeError("state must be a dictionary")
+
+    for field in PER_LOOP_COUNTERS:
+        state[field] = 0
+
+    state["updated_at"] = utc_now()
+
+    return state
+
+
 def start_new_research_loop(state):
     """
     Start a new research loop from a completed lifecycle.
@@ -171,6 +219,9 @@ def start_new_research_loop(state):
     finance_complete is a terminal state within a single loop.
     Starting another loop is a lifecycle reset boundary, not an
     ordinary in-loop transition.
+
+    Only the current-loop workflow fields are reset; cumulative
+    financial/project counters are preserved (Model C).
     """
 
     if not isinstance(state, dict):
@@ -186,7 +237,7 @@ def start_new_research_loop(state):
         )
 
     state["stage"] = "research"
-    state["updated_at"] = utc_now()
+    reset_per_loop_counters(state)
 
     return state
 
