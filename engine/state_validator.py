@@ -85,6 +85,13 @@ def validate(state):
             "proposals_sent exceeds proposals_generated"
         )
 
+    if state.get("client_replies", 0) > state.get(
+        "proposals_sent", 0
+    ):
+        errors.append(
+            "client_replies exceeds proposals_sent"
+        )
+
     if state.get("stage") == "finance_complete":
         if state.get("active_projects") != 0:
             errors.append(
