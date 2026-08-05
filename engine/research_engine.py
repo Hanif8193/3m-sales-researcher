@@ -45,6 +45,18 @@ def save_json(path, data):
         f.write("\n")
 
 
+SIMULATION_ONLY = True
+
+
+def assert_simulation_only():
+    """Research must remain simulation-only and fail closed."""
+    if not SIMULATION_ONLY:
+        raise RuntimeError(
+            "🛑 SAFETY VIOLATION: Research engine must remain "
+            "simulation-only."
+        )
+
+
 def slugify(value):
     value = value.lower().strip()
     value = re.sub(r"[^a-z0-9]+", "-", value)
@@ -304,6 +316,38 @@ def save_lead(lead):
     save_json(path, lead)
 
     return path
+
+
+def run_research(candidates, loop_id=None):
+    """
+    Process candidate evidence into verified, scored, saved leads.
+
+    Every candidate passes through the hard acceptance gate
+    (verify_candidate) and scoring (calculate_score) via build_lead,
+    preserving the original per-candidate behavior exactly.
+
+    Deterministic lead ids (lead-<loop>-<n>) make replay idempotent:
+    re-running overwrites the same files and creates no duplicates.
+
+    Returns the list of saved leads.
+    """
+    assert_simulation_only()
+
+    if loop_id is None:
+        try:
+            state = load_json(STATE_FILE)
+            loop_id = int(state.get("loop_id", 0))
+        except Exception:
+            loop_id = 0
+
+    created = []
+
+    for number, candidate in enumerate(candidates, start=1):
+        lead = build_lead(candidate, loop_id, number)
+        save_lead(lead)
+        created.append(lead)
+
+    return created
 
 
 def main():

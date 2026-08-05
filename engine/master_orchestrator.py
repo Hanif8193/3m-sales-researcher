@@ -123,6 +123,14 @@ def main():
     # and is no longer part of the production orchestration path.
     run_engine("loop.py")
 
+    print("🔎 STAGE 2 — CANONICAL FRONT-HALF PIPELINE")
+    print()
+
+    # Canonical front half: research -> qualification -> proposal ->
+    # approval generation. Stops at the Hanif approval gate before any
+    # send/reply/project work begins.
+    run_engine("front_half_engine.py")
+
     state = load_state()
 
     print()

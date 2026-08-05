@@ -33,6 +33,18 @@ def save_json(path, data):
     )
 
 
+SIMULATION_ONLY = True
+
+
+def assert_simulation_only():
+    """Proposal generation must remain simulation-only and fail closed."""
+    if not SIMULATION_ONLY:
+        raise RuntimeError(
+            "🛑 SAFETY VIOLATION: Orchestrator must remain "
+            "simulation-only."
+        )
+
+
 def slugify(value):
     return (
         value.lower()
@@ -163,6 +175,62 @@ def process_a_grade(lead):
     return proposal_path, approval_path
 
 
+def count_pending_approvals(leads):
+    """
+    Count A-grade leads that currently have a PENDING_APPROVAL record.
+    """
+    pending = 0
+
+    for lead in leads:
+        approval_path = (
+            APPROVALS_DIR / f"approval-{lead['lead_id']}.json"
+        )
+
+        if not approval_path.exists():
+            continue
+
+        try:
+            approval = load_json(approval_path)
+        except Exception:
+            continue
+
+        if approval.get("status") == "PENDING_APPROVAL":
+            pending += 1
+
+    return pending
+
+
+def generate_proposals(leads):
+    """
+    Idempotently generate proposal drafts + approval requests for
+    A-grade leads.
+
+    Leads that already have an approval record are skipped, so replay
+    never creates duplicates and never regenerates a reviewed decision.
+    Returns (generated, pending) counts for this run.
+    """
+    assert_simulation_only()
+
+    generated = 0
+    pending = 0
+
+    for lead in leads:
+        if lead.get("qualification") != "A":
+            continue
+
+        approval_id = f"approval-{lead['lead_id']}"
+
+        if (APPROVALS_DIR / f"{approval_id}.json").exists():
+            continue
+
+        process_a_grade(lead)
+
+        generated += 1
+        pending += 1
+
+    return generated, pending
+
+
 def main():
     print()
     print("🏢 3M SOFTWARE HOUSE — ORCHESTRATOR")
@@ -192,31 +260,42 @@ def main():
     print(f"Rejected: {len(c_grade)}")
     print()
 
-    generated = 0
-    pending = 0
+    generate_proposals(a_grade)
 
     for lead in a_grade:
-        proposal_path, approval_path = process_a_grade(lead)
-
-        generated += 1
-        pending += 1
+        approval_id = f"approval-{lead['lead_id']}"
+        approval_path = APPROVALS_DIR / f"{approval_id}.json"
 
         print("🎯 A-GRADE LEAD")
         print(f"Client: {lead['client']}")
         print(f"Lead ID: {lead['lead_id']}")
         print(f"Score: {lead.get('lead_score')}/10")
-        print(f"Proposal: {proposal_path.relative_to(ROOT)}")
+        print(
+            f"Proposal: proposals/proposal-{slugify(lead['client'])}"
+            f"-{lead['lead_id']}.md"
+        )
         print(f"Approval: {approval_path.relative_to(ROOT)}")
         print()
 
     state = load_json(STATE_FILE)
 
-    transition_state(state, "approval")
+    stage = state.get("stage")
+
+    if stage == "proposal":
+        transition_state(state, "approval")
+    elif stage != "approval":
+        raise RuntimeError(
+            "ORCHESTRATOR BLOCKED: expected stage 'proposal' or "
+            f"'approval', current stage: {stage!r}."
+        )
+
     state["status"] = "waiting_for_hanif"
     state["leads_found"] = len(leads)
     state["qualified_leads"] = len(a_grade) + len(b_grade)
-    state["proposals_generated"] = generated
-    state["proposals_pending_approval"] = pending
+    # Idempotent counters: every A-grade lead carries a proposal, and
+    # pending counts only records still awaiting a decision.
+    state["proposals_generated"] = len(a_grade)
+    state["proposals_pending_approval"] = count_pending_approvals(a_grade)
     state["updated_at"] = now()
 
     save_json(STATE_FILE, state)
