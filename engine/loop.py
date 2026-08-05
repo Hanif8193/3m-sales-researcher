@@ -133,7 +133,7 @@ def main():
 
     state["proposals_sent"] = sum(
         1 for lead in leads
-        if lead.get("status") == "sent"
+        if lead.get("proposal_sent") is True
     )
 
     state["client_replies"] = sum(
