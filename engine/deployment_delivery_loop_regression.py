@@ -161,6 +161,21 @@ def lead_record(lead_id, loop_id):
     }
 
 
+def approval_record(approval_id, lead_id, status, loop_id):
+    return {
+        "approval_id": approval_id,
+        "loop_id": loop_id,
+        "lead_id": lead_id,
+        "client": "Fixture Client",
+        "requested_action": "SEND_PROPOSAL",
+        "status": status,
+        "created_at": "2026-01-01T00:00:00+00:00",
+        "reviewed_at": "2026-01-01T00:00:00+00:00",
+        "reviewer": "Hanif",
+        "decision_notes": "Fixture approval.",
+    }
+
+
 def project_record(project_id, lead_id):
     return {
         "project_id": project_id,
@@ -271,12 +286,13 @@ def state_record(loop_id, stage):
 
 def build_fixture(tmp, stage, with_state=True):
     leads = tmp / "leads"
+    approvals = tmp / "approvals"
     clients = tmp / "clients"
     deployments = tmp / "deployments"
     state = tmp / "state"
     state_file = state / "loop-state.json"
 
-    for directory in (leads, clients, deployments, state):
+    for directory in (leads, approvals, clients, deployments, state):
         directory.mkdir(parents=True, exist_ok=True)
 
     write_json(leads / CURRENT_LEAD_FILE,
@@ -285,6 +301,16 @@ def build_fixture(tmp, stage, with_state=True):
                lead_record(FOREIGN_LEAD_ID, FOREIGN_LOOP))
     write_json(leads / NO_LOOP_LEAD_FILE,
                lead_record(NO_LOOP_LEAD_ID, None))
+
+    # Milestone 11: deployment approval requires a valid current-loop
+    # APPROVED approval record. The current-loop lead gets one so the
+    # same-loop approval path is exercised; foreign/missing-loop paths are
+    # blocked by the loop guard before any approval lookup.
+    write_json(
+        approvals / f"approval-{CURRENT_LEAD_ID}.json",
+        approval_record(f"approval-{CURRENT_LEAD_ID}", CURRENT_LEAD_ID,
+                        "APPROVED", CURRENT_LOOP),
+    )
 
     write_json(clients / f"{CURRENT_PROJECT_ID}.json",
                project_record(CURRENT_PROJECT_ID, CURRENT_LEAD_ID))
@@ -341,9 +367,23 @@ def snapshot_tree(root):
     return snap
 
 
+def snapshot_without_audit(root):
+    # Milestone 11: current-loop deployment attempts are recorded in
+    # state/audit/deployment-audit-<deployment_id>.json. Replay overwrites
+    # the same audit record with a REJECTED entry, so byte-identity checks
+    # for deployment/project/state exclude the (expected) audit delta.
+    snap = root if isinstance(root, dict) else snapshot_tree(root)
+    return {
+        key: value
+        for key, value in snap.items()
+        if not key.startswith("state/audit/")
+    }
+
+
 def snapshot_live():
     snap = {}
-    for directory in ("deployments", "clients", "leads", "state"):
+    for directory in ("approvals", "deployments", "clients", "leads",
+                      "state"):
         base = ROOT / directory
         if not base.exists():
             continue
@@ -689,8 +729,17 @@ def run_replay_safe(tmp):
     results.append(check(
         "Replayed deployment approval fails (already decided)", second_ok))
     results.append(check(
-        "Tree byte-identical after replayed deployment approval",
-        snapshot_tree(tmp) == after_first))
+        "Deployment/project/state unchanged after replay "
+        "(audit excluded)",
+        snapshot_without_audit(tmp)
+        == snapshot_without_audit(after_first)))
+    results.append(check(
+        "Replay records a REJECTED deployment audit",
+        (tmp / "state" / "audit" /
+         f"deployment-audit-deployment-{CURRENT_PROJECT_ID}.json").exists()
+        and load_json(tmp / "state" / "audit" /
+                      f"deployment-audit-deployment-{CURRENT_PROJECT_ID}.json")
+        .get("result") == "REJECTED"))
     results.append(check(
         "No duplicate deployment files",
         len(list((tmp / "deployments").glob(
