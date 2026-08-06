@@ -273,6 +273,62 @@ def transition_state(state, target_stage):
     return state
 
 
+# ---------------------------------------------------------------------------
+# ROLLBACK TRANSITIONS (RECOVERY)
+# ---------------------------------------------------------------------------
+#
+# Backward transitions are a restricted, explicit subset used only by the
+# deployment recovery engine. A stage may only be rolled back to a stage the
+# lifecycle had already legally passed through. Rollback never bypasses a
+# forward gate and never introduces a new stage (STAGES is unchanged).
+
+ALLOWED_ROLLBACKS = {
+    "delivery_preparation": {
+        "deployment_approval",
+    },
+}
+
+
+def rollback_state(state, target_stage):
+    """
+    Authoritatively roll a state object back to an earlier stage.
+
+    The state object is mutated only after the rollback transition has been
+    completely validated.
+
+    Returns the same state object.
+    """
+
+    if not isinstance(state, dict):
+        raise TypeError("state must be a dictionary")
+
+    current_stage = state.get("stage")
+
+    if not current_stage:
+        raise ValueError(
+            "Cannot rollback state without current stage."
+        )
+
+    validate_stage(current_stage)
+    validate_stage(target_stage)
+
+    if target_stage not in ALLOWED_ROLLBACKS.get(current_stage, set()):
+        allowed = sorted(
+            ALLOWED_ROLLBACKS.get(current_stage, set())
+        )
+
+        raise RuntimeError(
+            "ILLEGAL ROLLBACK TRANSITION: "
+            f"{current_stage!r} -> {target_stage!r}. "
+            f"Allowed rollback targets: {allowed}"
+        )
+
+    state["stage"] = target_stage
+    state["updated_at"] = utc_now()
+
+    return state
+
+
 def describe_transition_graph():
     """Return a copy suitable for diagnostics/tests."""
 
