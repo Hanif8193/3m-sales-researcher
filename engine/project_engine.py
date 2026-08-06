@@ -124,6 +124,37 @@ def create_project(approval_id):
 
     _, lead = find_lead(lead_id)
 
+    # Fail-closed project creation loop scoping: a project may only be
+    # created from an approval (and lead) that belongs to the current loop.
+    # A missing approval/lead loop_id is treated as foreign, and a missing
+    # state file fails closed. The guard runs before the duplicate-project
+    # check and before any client/project/task/state mutation.
+    if not STATE_FILE.exists():
+        raise RuntimeError(
+            "CROSS-LOOP PROJECT CREATION BLOCKED: approval "
+            f"{approval_id} belongs to loop {approval.get('loop_id')} but "
+            "the current state is missing. A project may only be created "
+            "in a loop with live state."
+        )
+
+    state = load_json(STATE_FILE)
+
+    if approval.get("loop_id") != state.get("loop_id"):
+        raise RuntimeError(
+            "CROSS-LOOP PROJECT CREATION BLOCKED: approval "
+            f"{approval_id} belongs to loop {approval.get('loop_id')} but "
+            f"current state is loop {state.get('loop_id')}. A project may "
+            "only be created from an approval of the current loop."
+        )
+
+    if lead.get("loop_id") != state.get("loop_id"):
+        raise RuntimeError(
+            "CROSS-LOOP PROJECT CREATION BLOCKED: lead "
+            f"{lead_id} belongs to loop {lead.get('loop_id')} but current "
+            f"state is loop {state.get('loop_id')}. A project may only be "
+            "created from a lead of the current loop."
+        )
+
     project_id = f"project-{lead_id}"
     project_path = CLIENTS_DIR / f"{project_id}.json"
 
