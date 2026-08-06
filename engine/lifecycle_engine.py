@@ -163,6 +163,12 @@ def find_next_pending_project():
     closed, replay-safe). A lead with no loop_id is treated as foreign
     and skipped.
 
+    Approval scoping: only approvals whose loop_id matches state.loop_id
+    may authorize project creation. A foreign-loop approval is skipped
+    silently so a later loop can never create a project from an approval
+    it did not generate (fail closed, replay-safe). An approval with no
+    loop_id is treated as foreign and skipped.
+
     The project record may or may not exist yet: advance() creates it
     when missing and otherwise resumes the existing record from the
     current stage (the state.stage field is the resumable cursor).
@@ -183,6 +189,11 @@ def find_next_pending_project():
         except FileNotFoundError:
             continue
 
+        # Fail-closed approval loop scoping: a foreign-loop approval is
+        # silently skipped (a missing loop_id counts as foreign).
+        if approval.get("loop_id") != current_loop:
+            continue
+
         if approval.get("status") != "APPROVED":
             continue
 
@@ -196,10 +207,13 @@ def advance(project_id=None):
     Advance the lifecycle as far as legally possible. Resumable.
 
     Loop scoping: when no project_id is given, find_next_pending_project()
-    selects ONLY a current-loop replied lead, so previous-loop projects
-    stay inert. When project_id is supplied explicitly, the project's
-    lead must belong to state.loop_id or advance() raises a fail-closed
-    CROSS-LOOP LIFECYCLE BLOCKED error before any mutation.
+    selects ONLY a current-loop replied lead with a current-loop APPROVED
+    approval, so previous-loop projects stay inert. When project_id is
+    supplied explicitly, the project's lead must belong to state.loop_id
+    or advance() raises a fail-closed CROSS-LOOP LIFECYCLE BLOCKED error
+    before any mutation. Project creation additionally requires the bound
+    approval to belong to state.loop_id, otherwise advance() raises a
+    fail-closed CROSS-LOOP APPROVAL BLOCKED error before any mutation.
 
     Returns a list of (step, project_id) tuples performed. Stops at
     the deployment-approval and delivery-approval human gates.
@@ -260,6 +274,19 @@ def advance(project_id=None):
             raise RuntimeError(
                 "PROJECT CREATION BLOCKED: approval for lead "
                 f"{lead_id} is {approval.get('status')}, not APPROVED."
+            )
+
+        # Fail-closed cross-loop guard: a project may only be created
+        # from an approval that belongs to the current loop. A foreign
+        # approval must fail closed before any mutation (a missing
+        # loop_id counts as foreign).
+        if approval.get("loop_id") != state.get("loop_id"):
+            raise RuntimeError(
+                "CROSS-LOOP APPROVAL BLOCKED: approval "
+                f"{approval.get('approval_id')} belongs to loop "
+                f"{approval.get('loop_id')} but the live state is at loop "
+                f"{state.get('loop_id')}. A project may only be created "
+                "from an approval of the current loop."
             )
 
         project_engine.create_project(approval["approval_id"])
