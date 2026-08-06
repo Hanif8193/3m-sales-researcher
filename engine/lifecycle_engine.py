@@ -157,6 +157,12 @@ def find_next_pending_project():
     Return the project_id of the first replied lead with an APPROVED
     approval.
 
+    Loop scoping: only leads whose loop_id matches state.loop_id are
+    considered. Replied leads from earlier loops are skipped silently so
+    a later loop can never resume a project it did not reply to (fail
+    closed, replay-safe). A lead with no loop_id is treated as foreign
+    and skipped.
+
     The project record may or may not exist yet: advance() creates it
     when missing and otherwise resumes the existing record from the
     current stage (the state.stage field is the resumable cursor).
@@ -164,7 +170,12 @@ def find_next_pending_project():
     proposal is still awaiting Hanif's decision). Returns None when
     nothing is pending.
     """
+    current_loop = load_json(STATE_FILE).get("loop_id")
+
     for lead in find_replied_leads():
+        if lead.get("loop_id") != current_loop:
+            continue
+
         lead_id = lead["lead_id"]
 
         try:
@@ -184,6 +195,12 @@ def advance(project_id=None):
     """
     Advance the lifecycle as far as legally possible. Resumable.
 
+    Loop scoping: when no project_id is given, find_next_pending_project()
+    selects ONLY a current-loop replied lead, so previous-loop projects
+    stay inert. When project_id is supplied explicitly, the project's
+    lead must belong to state.loop_id or advance() raises a fail-closed
+    CROSS-LOOP LIFECYCLE BLOCKED error before any mutation.
+
     Returns a list of (step, project_id) tuples performed. Stops at
     the deployment-approval and delivery-approval human gates.
     """
@@ -195,6 +212,36 @@ def advance(project_id=None):
 
     if state.get("stage") not in CHAIN_STAGES:
         return steps
+
+    # Fail-closed cross-loop guard: an explicitly supplied project may
+    # only be resumed when its lead belongs to the current loop. A lead
+    # that cannot be located has no loop provenance and fails closed.
+    if project_id is not None:
+        lead_id = project_id.removeprefix("project-")
+
+        lead = {}
+
+        for path in sorted(LEADS_DIR.glob("*.json")):
+            if path.name in {"lead-schema.json", "index.json"}:
+                continue
+
+            try:
+                candidate = load_json(path)
+            except Exception:
+                continue
+
+            if candidate.get("lead_id") == lead_id:
+                lead = candidate
+                break
+
+        if lead.get("loop_id") != state.get("loop_id"):
+            raise RuntimeError(
+                "CROSS-LOOP LIFECYCLE BLOCKED: project "
+                f"{project_id} belongs to loop "
+                f"{lead.get('loop_id')} but the live state is at loop "
+                f"{state.get('loop_id')}. A project may only be resumed "
+                "within the loop that replied to its lead."
+            )
 
     if project_id is None:
         project_id = find_next_pending_project()

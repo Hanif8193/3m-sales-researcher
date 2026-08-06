@@ -152,9 +152,10 @@ def load_json(path):
 # FIXTURE RECORDS
 # ---------------------------------------------------------------------------
 
-def lead_record(lead_id, status, proposal_sent):
+def lead_record(lead_id, status, proposal_sent, loop_id=None):
     return {
         "lead_id": lead_id,
+        "loop_id": loop_id,
         "status": status,
         "proposal_sent": proposal_sent,
         "client": "Fixture Client",
@@ -167,10 +168,11 @@ def lead_record(lead_id, status, proposal_sent):
     }
 
 
-def approval_record(approval_id, lead_id, status):
+def approval_record(approval_id, lead_id, status, loop_id=None):
     return {
         "approval_id": approval_id,
         "lead_id": lead_id,
+        "loop_id": loop_id,
         "type": "SEND_PROPOSAL",
         "status": status,
         "reviewer": "Hanif",
@@ -348,11 +350,13 @@ def run_full_chain(tmp):
     # ---- fixtures ----
     write_json(
         tmp / "leads" / "lead-010-001.json",
-        lead_record("lead-010-001", "replied", True),
+        lead_record("lead-010-001", "replied", True, loop_id=9),
     )
     write_json(
         tmp / "approvals" / "approval-lead-010-001.json",
-        approval_record("approval-lead-010-001", "lead-010-001", "APPROVED"),
+        approval_record(
+            "approval-lead-010-001", "lead-010-001", "APPROVED", loop_id=9
+        ),
     )
     write_json(
         state_file,
@@ -741,7 +745,7 @@ def run_fail_closed_cases(tmp):
     # --- replied-implies-sent invariant ---
     write_json(
         tmp / "leads" / "lead-corrupt-001.json",
-        lead_record("corrupt-001", "replied", False),
+        lead_record("corrupt-001", "replied", False, loop_id=9),
     )
 
     try:
