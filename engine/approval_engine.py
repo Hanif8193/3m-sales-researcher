@@ -4,7 +4,7 @@ import json
 import sys
 from datetime import datetime, timezone
 
-from engine.state_transition import transition_state
+from engine.state_transition import assert_transition_allowed, transition_state
 from pathlib import Path
 
 
@@ -18,6 +18,14 @@ ALLOWED_DECISIONS = {
     "APPROVED",
     "REJECTED",
     "EDIT_REQUESTED",
+}
+
+# The lifecycle target reached by each decision (canonical transitions
+# from the "approval" gate in engine.state_transition).
+DECISION_TARGET_STAGES = {
+    "APPROVED": "project_workflow",
+    "REJECTED": "research",
+    "EDIT_REQUESTED": "proposal_edit",
 }
 
 
@@ -163,6 +171,10 @@ def approve(approval_id, decision, notes=""):
     treated as foreign) raises a fail-closed CROSS-LOOP APPROVAL BLOCKED
     error before any mutation. A missing state file also fails closed.
 
+    Atomicity: the target lifecycle transition for the decision is
+    validated (assert_transition_allowed) before any write, so an illegal
+    transition aborts with ILLEGAL STATE TRANSITION and mutates nothing.
+
     Returns nothing; prints the approval-engine summary on success.
     """
 
@@ -221,6 +233,13 @@ def approve(approval_id, decision, notes=""):
             )
 
     # All validation passed. Now perform the state transition.
+    # Fail-closed atomicity: validate the target lifecycle transition
+    # before any write, so an illegal transition can never leave a
+    # partially committed decision (approval/proposal/lead written but
+    # the state not advanced). Reuses the already-loaded state.
+    target_stage = DECISION_TARGET_STAGES[decision]
+    assert_transition_allowed(state.get("stage"), target_stage)
+
     approval["status"] = decision
     approval["reviewed_at"] = utc_now()
     approval["reviewer"] = "Hanif"
