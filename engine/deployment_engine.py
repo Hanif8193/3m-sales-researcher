@@ -97,6 +97,64 @@ def prepare_deployment(project_id):
 
     project = load_json(project_path)
 
+    # Fail-closed deployment preparation loop scoping: a deployment
+    # package may only be prepared for a project whose lead belongs to
+    # state.loop_id. Provenance is resolved through the project's
+    # lead_id -> lead.loop_id (project records carry no loop_id). A
+    # missing state, missing lead_id, missing lead record, or missing
+    # lead loop_id fails closed (treated as foreign/unknown). The guard
+    # runs before the package-exists skip and before any filesystem
+    # mutation, and the deployment_approval transition is pre-validated
+    # before any write (M7-style atomicity).
+    if not STATE_FILE.exists():
+        raise RuntimeError(
+            "CROSS-LOOP DEPLOYMENT PREPARATION BLOCKED: "
+            "current state is missing."
+        )
+
+    state = load_json(STATE_FILE)
+
+    lead_id = project.get("lead_id")
+
+    if not lead_id:
+        raise RuntimeError(
+            "CROSS-LOOP DEPLOYMENT PREPARATION BLOCKED: "
+            "deployment belongs to a foreign or unknown loop."
+        )
+
+    lead = None
+
+    for path in sorted((ROOT / "leads").glob("*.json")):
+        if path.name in {"lead-schema.json", "index.json"}:
+            continue
+
+        try:
+            candidate = load_json(path)
+        except Exception:
+            continue
+
+        if candidate.get("lead_id") == lead_id:
+            lead = candidate
+            break
+
+    if lead is None or lead.get("loop_id") is None:
+        raise RuntimeError(
+            "CROSS-LOOP DEPLOYMENT PREPARATION BLOCKED: "
+            "deployment belongs to a foreign or unknown loop."
+        )
+
+    if lead.get("loop_id") != state.get("loop_id"):
+        raise RuntimeError(
+            "CROSS-LOOP DEPLOYMENT PREPARATION BLOCKED: "
+            f"deployment belongs to loop {lead.get('loop_id')} but "
+            f"current state is loop {state.get('loop_id')}."
+        )
+
+    # Pre-validate the transition before any write and reuse this
+    # already-loaded state for the final save_json(state) below.
+    transition_state(state, "deployment_approval")
+    state["status"] = "waiting_for_hanif"
+
     if project.get("status") != "qa_passed":
         print("❌ Deployment preparation blocked.")
         print(
@@ -184,10 +242,6 @@ def prepare_deployment(project_id):
 
     save_json(project_path, project)
 
-    state = load_json(STATE_FILE)
-
-    state["status"] = "waiting_for_hanif"
-    transition_state(state, "deployment_approval")
     state["updated_at"] = timestamp
 
     save_json(STATE_FILE, state)
