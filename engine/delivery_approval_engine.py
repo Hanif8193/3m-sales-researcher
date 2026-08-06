@@ -14,6 +14,35 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
+def find_lead(lead_id):
+    for path in (ROOT / "leads").glob("*.json"):
+        try:
+            lead = load_json(path)
+        except Exception:
+            continue
+
+        if lead.get("lead_id") == lead_id:
+            return path, lead
+
+    raise FileNotFoundError(
+        f"Lead not found: {lead_id}"
+    )
+
+
+def resolve_lead_loop_id(project):
+    lead_id = project.get("lead_id", "").strip()
+
+    if not lead_id:
+        return None
+
+    try:
+        _, lead = find_lead(lead_id)
+    except Exception:
+        return None
+
+    return lead.get("loop_id")
+
+
 def load_json(path):
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
@@ -52,6 +81,38 @@ def approve_delivery(project_id):
     delivery = load_json(delivery_path)
     invoice = load_json(invoice_path)
 
+    project_path = CLIENTS_DIR / f"{project_id}.json"
+
+    if not project_path.exists():
+        raise FileNotFoundError(
+            f"Project record not found: {project_path}"
+        )
+
+    project = load_json(project_path)
+
+    # Fail-closed delivery approval loop scoping: a delivery may only be
+    # approved when its project's lead belongs to the current loop. A
+    # missing project lead_id, missing lead record, or missing lead loop_id
+    # is treated as foreign, and a missing state file fails closed. The
+    # guard runs before any delivery/invoice/state mutation.
+    lead_loop_id = resolve_lead_loop_id(project)
+
+    if not STATE_FILE.exists():
+        raise RuntimeError(
+            "CROSS-LOOP DELIVERY APPROVAL BLOCKED: delivery belongs to "
+            f"loop {lead_loop_id} but the current state is missing. A "
+            "delivery may only be approved in a loop with live state."
+        )
+
+    state = load_json(STATE_FILE)
+
+    if lead_loop_id != state.get("loop_id"):
+        raise RuntimeError(
+            "CROSS-LOOP DELIVERY APPROVAL BLOCKED: delivery belongs to "
+            f"loop {lead_loop_id} but current state is loop "
+            f"{state.get('loop_id')}."
+        )
+
     if delivery["status"] != "READY_FOR_HANIF_APPROVAL":
         raise ValueError(
             f"Delivery is not awaiting approval: {delivery['status']}"
@@ -72,7 +133,6 @@ def approve_delivery(project_id):
         "No invoice sent and no real payment received."
     )
 
-    state = load_json(STATE_FILE)
     state["status"] = "delivery_approved"
     transition_state(state, "payment_workflow")
     state["updated_at"] = now()

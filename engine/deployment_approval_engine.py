@@ -28,6 +28,35 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
+def find_lead(lead_id):
+    for path in (ROOT / "leads").glob("*.json"):
+        try:
+            lead = load(path)
+        except Exception:
+            continue
+
+        if lead.get("lead_id") == lead_id:
+            return path, lead
+
+    raise FileNotFoundError(
+        f"Lead not found: {lead_id}"
+    )
+
+
+def resolve_lead_loop_id(project):
+    lead_id = project.get("lead_id", "").strip()
+
+    if not lead_id:
+        return None
+
+    try:
+        _, lead = find_lead(lead_id)
+    except Exception:
+        return None
+
+    return lead.get("loop_id")
+
+
 SIMULATION_ONLY = True
 
 
@@ -64,6 +93,29 @@ def approve_deployment(deployment_id):
 
     project = load(project_path)
 
+    # Fail-closed deployment approval loop scoping: a deployment may only be
+    # approved when its project's lead belongs to the current loop. A missing
+    # project lead_id, missing lead record, or missing lead loop_id is treated
+    # as foreign, and a missing state file fails closed. The guard runs before
+    # any deployment/project/state mutation.
+    lead_loop_id = resolve_lead_loop_id(project)
+
+    if not STATE_FILE.exists():
+        raise RuntimeError(
+            "CROSS-LOOP DEPLOYMENT APPROVAL BLOCKED: deployment belongs to "
+            f"loop {lead_loop_id} but the current state is missing. A "
+            "deployment may only be approved in a loop with live state."
+        )
+
+    state = load(STATE_FILE)
+
+    if lead_loop_id != state.get("loop_id"):
+        raise RuntimeError(
+            "CROSS-LOOP DEPLOYMENT APPROVAL BLOCKED: deployment belongs to "
+            f"loop {lead_loop_id} but current state is loop "
+            f"{state.get('loop_id')}."
+        )
+
     if deployment["status"] != "READY_FOR_HANIF_APPROVAL":
         raise ValueError(
             f"Deployment is not awaiting approval. "
@@ -75,6 +127,14 @@ def approve_deployment(deployment_id):
 
     if not deployment["checks"]["tasks_completed"]:
         raise ValueError("All tasks are not completed.")
+
+    # All validation passed. Perform the state transition before any write
+    # so an illegal transition can never leave a partially committed
+    # approval (deployment/project written but the state not advanced).
+    # Reuses the already-loaded state.
+    state["status"] = "deployment_approved"
+    transition_state(state, "delivery_preparation")
+    state["updated_at"] = now()
 
     deployment["status"] = "APPROVED_FOR_DEPLOYMENT"
     deployment["approved_at"] = now()
@@ -103,10 +163,6 @@ def approve_deployment(deployment_id):
     )
     save(project_path, project)
 
-    state = load(STATE_FILE)
-    state["status"] = "deployment_approved"
-    transition_state(state, "delivery_preparation")
-    state["updated_at"] = now()
     save(STATE_FILE, state)
 
     print()
