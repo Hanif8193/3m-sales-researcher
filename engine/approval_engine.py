@@ -156,6 +156,16 @@ def update_state(status):
 
 
 def approve(approval_id, decision, notes=""):
+    """Record a Hanif decision on a PENDING_APPROVAL proposal approval.
+
+    Loop scoping: only an approval whose loop_id matches state.loop_id may
+    be acted on. A foreign-loop approval (or one with no loop_id, which is
+    treated as foreign) raises a fail-closed CROSS-LOOP APPROVAL BLOCKED
+    error before any mutation. A missing state file also fails closed.
+
+    Returns nothing; prints the approval-engine summary on success.
+    """
+
     decision = decision.upper()
 
     if decision not in ALLOWED_DECISIONS:
@@ -165,6 +175,26 @@ def approve(approval_id, decision, notes=""):
         )
 
     path, approval = find_approval(approval_id)
+
+    # Fail-closed approval loop scoping: an approval may only be acted on
+    # when it belongs to the current loop. A missing approval loop_id is
+    # treated as foreign, and a missing state file fails closed. The guard
+    # runs before any approval/proposal/lead/state mutation.
+    if not STATE_FILE.exists():
+        raise RuntimeError(
+            "CROSS-LOOP APPROVAL BLOCKED: approval belongs to loop "
+            f"{approval.get('loop_id')} but the current state is missing. "
+            "An approval may only be acted on in a loop with live state."
+        )
+
+    state = load_json(STATE_FILE)
+
+    if approval.get("loop_id") != state.get("loop_id"):
+        raise RuntimeError(
+            "CROSS-LOOP APPROVAL BLOCKED: approval belongs to loop "
+            f"{approval.get('loop_id')} but current state is loop "
+            f"{state.get('loop_id')}."
+        )
 
     current = approval.get("status")
 
