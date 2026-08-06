@@ -399,6 +399,15 @@ def reply_to_proposal(approval_id, reply_type="interested"):
 
     state = load_json(STATE_FILE)
 
+    if approval.get("loop_id") != state.get("loop_id"):
+        raise RuntimeError(
+            "CROSS-LOOP REPLY BLOCKED: approval "
+            f"{approval.get('approval_id')} belongs to loop "
+            f"{approval.get('loop_id')} but the live state is at loop "
+            f"{state.get('loop_id')}. A reply may only be recorded within "
+            "the loop that sent the proposal."
+        )
+
     if int(state.get("client_replies", 0)) + 1 > int(
         state.get("proposals_sent", 0)
     ):

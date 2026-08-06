@@ -111,17 +111,27 @@ def _load_approvals():
 
 def _send_all_approved():
     """
-    Simulation-only send for every APPROVED SEND_PROPOSAL approval that
-    has no committed send audit. send_engine's duplicate guard is the
-    fail-closed backstop.
+    Simulation-only send for every APPROVED SEND_PROPOSAL approval of
+    the CURRENT loop that has no committed send audit. send_engine's
+    duplicate guard is the fail-closed backstop.
+
+    Loop scoping: only approvals whose loop_id matches state.loop_id are
+    processed. Approvals from earlier loops are skipped silently so a
+    later loop can never send a proposal it did not generate (fail
+    closed, replay-safe).
     """
     sent = 0
+
+    current_loop = load_json(STATE_FILE).get("loop_id")
 
     for approval in _load_approvals():
         if approval.get("status") != "APPROVED":
             continue
 
         if approval.get("requested_action") != "SEND_PROPOSAL":
+            continue
+
+        if approval.get("loop_id") != current_loop:
             continue
 
         approval_id = approval.get("approval_id")
@@ -141,15 +151,27 @@ def _send_all_approved():
 def _reply_all_sent():
     """
     Simulated client reply (simulation-only, approved internal step) for
-    every sent proposal that has no committed reply audit. reply_engine's
-    duplicate guard is the fail-closed backstop.
+    every CURRENT-loop sent proposal that has no committed reply audit.
+    reply_engine's duplicate guard is the fail-closed backstop.
+
+    Loop scoping: only send audits whose loop_id matches state.loop_id are
+    answered. Send audits recorded in earlier loops are skipped silently so
+    a later loop can never answer a proposal it did not send (fail closed,
+    replay-safe). A malformed audit still propagates and fails closed.
     """
     replied = 0
+
+    current_loop = load_json(STATE_FILE).get("loop_id")
 
     for audit_path in sorted(AUDIT_DIR.glob("send-audit-*.json")):
         approval_id = audit_path.stem.removeprefix("send-audit-")
 
         if (AUDIT_DIR / f"reply-audit-{approval_id}.json").exists():
+            continue
+
+        record = load_json(audit_path)
+
+        if record.get("loop_id") != current_loop:
             continue
 
         reply_engine.reply_to_proposal(approval_id, reply_type="interested")
